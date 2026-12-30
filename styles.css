@@ -748,7 +748,7 @@ header .brand strong{font-family:'Exo 2',sans-serif!important;font-weight:900!im
 .merch-page .merch-blurb{font-size:.94rem;line-height:1.5;color:#c3ccd2;margin:0 0 14px}
 .merch-page .merch-color{display:flex;align-items:center;gap:8px;margin:0;font-size:.8rem;color:#aeb9c1;font-weight:600}
 .merch-swatch{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.55)}
-.swatch-black{background:#17191b}.swatch-sand{background:#d2bc99}.swatch-ivory{background:#efe8d8}.swatch-cream{background:#ead8b8}.swatch-white{background:#f4f4f2;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}.swatch-clear{background:linear-gradient(135deg,#f7f8f8,#b9c2c6)}
+.swatch-light-pink{background:#f7c6d2}.swatch-lavender{background:#cdb4f5}.swatch-light-blue{background:#b4dff5}.swatch-black{background:#17191b}.swatch-sand{background:#d2bc99}.swatch-ivory{background:#efe8d8}.swatch-cream{background:#ead8b8}.swatch-white{background:#f4f4f2;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}.swatch-clear{background:linear-gradient(135deg,#f7f8f8,#b9c2c6)}
 .merch-teaser-wrap{padding-top:64px}
 .merch-teaser{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:36px;padding:40px 44px;border-radius:20px;border:1px solid rgba(150,230,30,.38);background:radial-gradient(ellipse at 0% 50%,rgba(124,194,66,.2),transparent 65%),#1b2421;box-shadow:0 0 36px rgba(124,194,66,.07)}
 .merch-teaser .merch-kicker{margin-bottom:10px}
@@ -822,6 +822,12 @@ header .brand strong{font-family:'Exo 2',sans-serif!important;font-weight:900!im
 
 @media(min-width:1241px){
  .site-header .main-nav>ul>li>a:not(.btn),.site-header .main-nav>ul>li>.sub-toggle{padding-left:7px;padding-right:7px;font-size:.9rem}
+}
+
+@media(max-width:700px){
+ #keychains .merch-visual,#kids .merch-visual{display:flex;flex-direction:column;background:#11161a}
+ #keychains .merch-visual picture,#kids .merch-visual picture{display:block;width:100%}
+ #keychains .merch-badge,#kids .merch-badge{position:static;order:-1;align-self:stretch;margin:0;border:0;border-radius:0;text-align:left;padding:6px 8px}
 }
 
 /* Performance: <picture> wrappers must not affect layout */
