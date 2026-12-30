@@ -672,3 +672,5 @@ a.card:hover,.inv-card:hover,.showroom-photo:hover{transform:translateY(-5px);bo
 @media(min-width:1241px){.home-header .brand strong{font-size:1.6rem!important}}@media(min-width:1021px) and (max-width:1240px){.home-header .brand strong{font-size:1.35rem!important}}
 /* Inner-page header name: same Exo 2 heavy italic as home (Spike's pick #5) */
 header .brand strong{font-family:'Exo 2',sans-serif!important;font-weight:900!important;font-style:italic!important;letter-spacing:.01em!important}
+/* Mobile: center tagline and dealer brands under the centered name (Spike, Dec 29 7:37 PM) */
+@media(max-width:600px){.home-title-v3 .home-tagline{text-align:center!important;display:block;margin-left:auto;margin-right:auto}.home-dealers{text-align:center!important}.home-dealers span{display:block;text-align:center}}
