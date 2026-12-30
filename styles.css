@@ -711,6 +711,11 @@ header .brand strong{font-family:'Exo 2',sans-serif!important;font-weight:900!im
 .home-title-v3 .home-business-name{width:fit-content;max-width:none;padding-right:.18em;padding-left:.04em;box-sizing:content-box}
 @media(max-width:600px){.home-title-v3 .home-business-name{margin-left:auto;margin-right:auto}}
 
+/* Hide forms and fallbacks after a confirmed submission */
+.contact-form[hidden],.form-done[hidden],.form-fallback[hidden],.form-error[hidden]{display:none!important}
+.form-error{border:1px solid #b42318;border-radius:10px;padding:14px 16px;color:#8f1d14;background:#fff6f5;overflow-wrap:anywhere}
+.form-error p{margin:0}.form-error p+p{margin-top:6px}.form-error a{color:inherit;text-decoration:underline}
+
 /* Performance: <picture> wrappers must not affect layout */
 picture{display:contents}picture>source{display:none}
 

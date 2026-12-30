@@ -64,13 +64,10 @@ document.querySelectorAll("[data-color-picker]").forEach(function(picker){
 function qs(name){
   try{return new URLSearchParams(location.search).get(name)}catch(e){return null}
 }
-function fillReplyTo(form){
-  var email=form.querySelector('[name="email"]');
-  var reply=form.querySelector('[name="_replyto"]');
-  if(email && reply) reply.value=email.value||"";
-}
+// Forminit public form endpoint. The form ID is public; no API key is used.
+var FORMINIT_URL="https://forminit.com/f/ibgian0ivi9";
 function mailtoBody(form){
-  var skip={_subject:1,_template:1,_captcha:1,_next:1,_honey:1,_replyto:1};
+  var skip={_subject:1,_template:1,_captcha:1,_next:1,_honey:1,_replyto:1,_gotcha:1,gct_q7x_check:1};
   var lines=[];
   Array.prototype.forEach.call(form.elements,function(el){
     if(!el.name||skip[el.name]||el.type==="file"||el.type==="submit"||el.type==="button")return;
@@ -96,6 +93,99 @@ function showThanks(form){
   }
 }
 
+var photoFields=[["attachment","photo1"],["attachment2","photo2"],["attachment3","photo3"]];
+var photoTypes={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",gif:"image/gif",webp:"image/webp",tif:"image/tiff",tiff:"image/tiff",heic:"image/heic",svg:"image/svg+xml"};
+function photoTotal(photos){return photos.reduce(function(n,p){return n+p.file.size},0)}
+function compressPhoto(file,maxSide,quality){
+  return new Promise(function(resolve){
+    if(!window.URL||!URL.createObjectURL||!window.File||file.type==="image/gif"){resolve(file);return}
+    var url=URL.createObjectURL(file),img=new Image(),done=false;
+    var timer=setTimeout(function(){finish(file)},10000);
+    function finish(result){
+      if(done)return;
+      done=true;clearTimeout(timer);URL.revokeObjectURL(url);resolve(result);
+    }
+    img.onerror=function(){finish(file)};
+    img.onload=function(){
+      try{
+        var scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+        var c=document.createElement("canvas");
+        c.width=Math.max(1,Math.round(img.naturalWidth*scale));
+        c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        var ctx=c.getContext("2d");
+        ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(img,0,0,c.width,c.height);
+        c.toBlob(function(blob){
+          if(blob && blob.size<file.size){
+            finish(new File([blob],file.name.replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg",lastModified:file.lastModified}));
+          }else finish(file);
+        },"image/jpeg",quality);
+      }catch(e){finish(file)}
+    };
+    img.src=url;
+  });
+}
+function convertUnsupported(file){
+  // Let browsers that can decode another image format send it as a JPEG.
+  return new Promise(function(resolve){
+    if(!/^image\//.test(file.type)&&!/\.hei[cf]$/i.test(file.name)){resolve(null);return}
+    if(!window.URL||!URL.createObjectURL||!window.File){resolve(null);return}
+    var url=URL.createObjectURL(file),img=new Image(),done=false;
+    var timer=setTimeout(function(){finish(null)},10000);
+    function finish(result){if(done)return;done=true;clearTimeout(timer);URL.revokeObjectURL(url);resolve(result)}
+    img.onerror=function(){finish(null)};
+    img.onload=function(){
+      try{
+        var scale=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));
+        var c=document.createElement("canvas");
+        c.width=Math.max(1,Math.round(img.naturalWidth*scale));
+        c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        var ctx=c.getContext("2d");
+        ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(img,0,0,c.width,c.height);
+        c.toBlob(function(blob){
+          finish(blob?new File([blob],file.name.replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg",lastModified:file.lastModified}):null);
+        },"image/jpeg",.88);
+      }catch(e){finish(null)}
+    };
+    img.src=url;
+  });
+}
+async function preparePhotos(original){
+  var photos=[];
+  for(var i=0;i<photoFields.length;i++){
+    var file=original.get(photoFields[i][0]);
+    if(!file||typeof file==="string"||(!file.name&&!file.size))continue;
+    var ext=(file.name.split(".").pop()||"").toLowerCase();
+    var type=(file.type||"").toLowerCase();
+    if(type==="image/jpg"||type==="image/pjpeg")type="image/jpeg";
+    var supported=Object.keys(photoTypes).some(function(k){return photoTypes[k]===type});
+    if(!supported&&(!type||type==="application/octet-stream")&&Object.prototype.hasOwnProperty.call(photoTypes,ext)){
+      type=photoTypes[ext];supported=true;
+    }
+    if(!file.size)throw new Error("One of your photos is empty. Please choose another photo or remove it.");
+    if(!supported){
+      file=await convertUnsupported(file);
+      if(!file)throw new Error("One of your photos is in a format we can't upload. Please use JPG, PNG, WebP or HEIC photos.");
+    }else if(type!==file.type&&window.File){
+      file=new File([file],file.name,{type:type,lastModified:file.lastModified});
+    }
+    photos.push({key:photoFields[i][1],file:file});
+  }
+  var limit=10*1024*1024;
+  var passes=[[2000,.85],[1600,.75],[1200,.65]];
+  for(var p=0;p<passes.length && (photoTotal(photos)>limit || (p===0&&photos.some(function(x){return x.file.size>3*1024*1024})));p++){
+    var order=photos.slice().sort(function(a,b){return b.file.size-a.file.size});
+    for(var j=0;j<order.length;j++){
+      if(photoTotal(photos)>limit || order[j].file.size>3*1024*1024){
+        order[j].file=await compressPhoto(order[j].file,passes[p][0],passes[p][1]);
+      }
+    }
+  }
+  if(photoTotal(photos)>limit)throw new Error("Your photos are too large. Please send photos totaling 10 MB or less, or remove a photo and email it to us.");
+  return photos;
+}
+
 document.querySelectorAll("form.js-gct-form").forEach(function(form){
   var cart=qs("cart")||qs("interest");
   var cartField=form.querySelector("#interested-cart")||form.querySelector('[name="interested_cart"]');
@@ -114,17 +204,6 @@ document.querySelectorAll("form.js-gct-form").forEach(function(form){
     var submit=form.querySelector('[type="submit"]');
     if(submit)submit.textContent="Request Pre-Approval";
   }
-  var next=form.querySelector('[name="_next"]');
-  if(next && form.getAttribute("data-thanks")){
-    try{next.value=new URL(form.getAttribute("data-thanks"), location.href).href}catch(e){}
-  }
-  if(!form.querySelector('[name="_replyto"]')){
-    var h=document.createElement("input");
-    h.type="hidden";h.name="_replyto";
-    form.appendChild(h);
-  }
-  var email=form.querySelector('[name="email"]');
-  if(email){email.addEventListener("input",function(){fillReplyTo(form)});fillReplyTo(form)}
 
   var mailBtn=form.parentElement.querySelector(".form-mailto");
   if(mailBtn){
@@ -136,30 +215,153 @@ document.querySelectorAll("form.js-gct-form").forEach(function(form){
     });
   }
 
+  var honey=form.querySelector('[name="gct_q7x_check"],[name="_honey"]');
+  var honeyTyped=false;
+  if(honey){
+    // Autofill and password managers can populate hidden fields. Only direct typing counts.
+    honey.addEventListener("keydown",function(ev){
+      if(ev.isTrusted && document.activeElement===honey && ev.key && ev.key.length===1 && !ev.ctrlKey && !ev.metaKey)honeyTyped=true;
+    });
+  }
+
+  var sending=false,sent=false;
+  var errorBox=null;
+  function showError(message){
+    if(!errorBox){
+      errorBox=document.createElement("div");
+      errorBox.className="full form-error";
+      errorBox.setAttribute("role","alert");
+      errorBox.tabIndex=-1;
+      form.appendChild(errorBox);
+    }
+    errorBox.textContent="";
+    var p=document.createElement("p");p.textContent=message;errorBox.appendChild(p);
+    var help=document.createElement("p");
+    help.appendChild(document.createTextNode("Your information is still here. You can try again, or "));
+    function link(href,label){
+      var a=document.createElement("a");a.href=href;a.textContent=label;help.appendChild(a);
+    }
+    link("tel:281-559-3171","call 281-559-3171");
+    help.appendChild(document.createTextNode(", "));
+    link("sms:832-814-0452","text 832-814-0452");
+    help.appendChild(document.createTextNode(", or email "));
+    var to=form.getAttribute("data-to")||"Golfcartsoftexas@gmail.com";
+    var subjectEl=form.querySelector('[name="_subject"]');
+    var kind=form.getAttribute("data-kind")||"quote";
+    var subj=(subjectEl&&subjectEl.value)||("Website "+kind+" request");
+    link("mailto:"+to+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(mailtoBody(form)),to);
+    help.appendChild(document.createTextNode("."));
+    errorBox.appendChild(help);
+    form.hidden=false;
+    errorBox.hidden=false;
+    var fallback=form.parentElement.querySelector(".form-fallback");
+    if(fallback)fallback.hidden=false;
+    errorBox.focus({preventScroll:true});
+    errorBox.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+
+  function serverError(j,status){
+    var code=j&&j.error;
+    var detail=j&&typeof j.message==="string"?j.message:"";
+    var field=j&&j.fieldName||((/['"]([^'"]+)['"]/.exec(detail)||[])[1])||"";
+    if(code==="TOO_MANY_REQUESTS"||status===429)return "Please wait a few seconds and try sending your message again.";
+    if(status===413)return "Your message or photos are too large. Please shorten your message or remove some photos.";
+    if(field==="sender.email"||code==="FI_SCHEMA_FORMAT_EMAIL")return "Your message wasn't sent. Please check your email address.";
+    if(field==="sender.phone"||code==="FI_RULES_PHONE_INVALID")return "Your message wasn't sent. Please check your phone number.";
+    if(field==="sender.fullName")return "Your message wasn't sent. Please check your name.";
+    if(code==="FI_DATA_VALIDATION")return "Your message wasn't sent. Please shorten your message to 5,000 characters or less and check the other fields.";
+    return "Sorry, we couldn't confirm that your message was sent.";
+  }
+
   form.addEventListener("submit",function(e){
-    // Honeypot: if a bot filled it, abort quietly (no request, so we never ping FormSubmit).
-    var honey=form.querySelector('[name="_honey"]');
-    if(honey && honey.value){e.preventDefault();return}
-    fillReplyTo(form);
-    var ajax=form.getAttribute("data-ajax");
-    if(!ajax || !window.fetch) return; // native POST to FormSubmit, then _next
     e.preventDefault();
+    if(sending||sent)return;
     var btn=form.querySelector('[type="submit"]');
-    if(btn){btn.disabled=true;btn.dataset.label=btn.textContent;btn.textContent="Sending…"}
-    var fd=new FormData(form);
-    fetch(ajax,{method:"POST",body:fd,headers:{Accept:"application/json"}})
-      .then(function(r){return r.json().catch(function(){return {success:r.ok}}).then(function(j){return {ok:r.ok,j:j}})})
-      .then(function(res){
-        // Success, or a first-time activation response, both count as "the shop will see this."
-        showThanks(form);
-      })
-      .catch(function(){
-        // Network or CORS issue: fall back to a native POST so FormSubmit still gets it.
-        form.submit();
-      })
-      .finally(function(){
-        if(btn){btn.disabled=false;btn.textContent=btn.dataset.label||"Send"}
-      });
+    var original;
+    try{original=new FormData(form)}catch(err){showError("Sorry, your message wasn't sent.");return}
+    if(errorBox)errorBox.hidden=true;
+    sending=true;
+    var label=btn?btn.textContent:"";
+    if(btn){btn.disabled=true;btn.textContent="Sending…"}
+
+    var controller=window.AbortController?new AbortController():null;
+    var timer,finished=false,timedOut=false;
+    var hasPhotos=photoFields.some(function(pair){var f=original.get(pair[0]);return f&&typeof f!=="string"&&(f.size||f.name)});
+    var timeout=new Promise(function(_,reject){
+      timer=setTimeout(function(){
+        timedOut=true;finished=true;
+        if(controller)controller.abort();
+        reject(new Error("Sending took too long, and we couldn't confirm that your message was sent."));
+      },hasPhotos?45000:20000);
+    });
+
+    var request=(async function(){
+      if(!window.fetch)throw new Error("Sorry, your browser couldn't send this message.");
+      var photos=await preparePhotos(original);
+      if(timedOut)throw new Error("Sending took too long.");
+      var fd=new FormData();
+      function val(k){var v=original.get(k);return typeof v==="string"?v.trim():""}
+      var name=val("name").replace(/[\u2018\u2019]/g,"'");
+      var nameOk=true;
+      try{nameOk=new RegExp("^[\\p{L}\\p{M}\\p{N} ._'-]+$","u").test(name)}
+      catch(err){nameOk=false}
+      fd.append(nameOk&&name?"fi-sender-fullName":"fi-text-name",name);
+      fd.append("fi-sender-email",val("email"));
+
+      // Preserve phone numbers written in any format the existing form accepts.
+      var phone=val("phone"),digits=phone.replace(/\D/g,""),intl="";
+      if(/^[+\d\s().-]+$/.test(phone)){
+        if(/^[2-9]\d{2}[2-9]\d{6}$/.test(digits)&&phone.charAt(0)!=="+")intl="+1"+digits;
+        else if(/^1[2-9]\d{2}[2-9]\d{6}$/.test(digits)&&phone.charAt(0)!=="+")intl="+"+digits;
+        else if(/^\+[1-9]\d{7,14}$/.test("+"+digits)&&phone.charAt(0)==="+")intl="+"+digits;
+      }
+      if(intl)fd.append("fi-sender-phone",intl);
+      else fd.append("fi-text-phone",phone);
+
+      var subjectText=val("_subject");
+      if(form.getAttribute("data-kind")==="trade-in")subjectText=subjectText||"Website trade-in request — Golf Carts of Texas";
+      else if(/\/contact-us(?:\/|\/index\.html)?$/.test(location.pathname)&&qs("preapproval")!=="1")subjectText="Website contact message — Golf Carts of Texas";
+      fd.append("fi-text-request_type",subjectText||"Website quote request — Golf Carts of Texas");
+
+      var fields=[
+        ["interested_cart","fi-text-interested_cart"],
+        ["financing","fi-radio-financing"],
+        ["preferred_location","fi-select-preferred_location"],
+        ["make_model","fi-text-make_model"],
+        ["year","fi-text-year"],
+        ["powertrain","fi-radio-powertrain"],
+        ["condition","fi-select-condition"],
+        ["message","fi-text-message"]
+      ];
+      fields.forEach(function(pair){if(original.has(pair[0]))fd.append(pair[1],val(pair[0]))});
+      fd.append("fi-text-source_page",location.origin+location.pathname);
+      photos.forEach(function(p){fd.append("fi-file-"+p.key,p.file,p.file.name)});
+      if(honey&&honey.value&&honeyTyped)fd.append("_gotcha",honey.value);
+
+      var options={method:"POST",body:fd,headers:{Accept:"application/json"},credentials:"omit",referrerPolicy:"strict-origin-when-cross-origin"};
+      if(controller)options.signal=controller.signal;
+      var r;
+      try{r=await fetch(FORMINIT_URL,options)}
+      catch(err){throw new Error("Sorry, we couldn't confirm that your message was sent. Please check your connection.");}
+      var j=null;
+      try{j=await r.json()}catch(err){}
+      if(!r.ok||!j||j.success!==true||!j.submission||typeof j.submission.hashId!=="string"||!j.submission.hashId){
+        throw new Error(serverError(j,r.status));
+      }
+      return j;
+    })();
+
+    Promise.race([request,timeout]).then(function(){
+      if(timedOut)return;
+      sent=true;
+      showThanks(form);
+    }).catch(function(err){
+      showError(err&&err.message&&!(err instanceof TypeError)?err.message:"Sorry, we couldn't confirm that your message was sent.");
+    }).then(function(){
+      clearTimeout(timer);
+      sending=false;
+      if(btn){btn.disabled=sent;btn.textContent=label||"Send"}
+    });
   });
 });
 
