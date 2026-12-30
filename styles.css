@@ -425,3 +425,14 @@ a.model .more{display:inline-block;margin-top:4px;font-weight:700;color:var(--li
  .home-header .main-nav a:not(.btn),.home-header .sub-toggle{padding-left:4px;padding-right:4px;font-size:.86rem}
  .home-header .hdr{gap:10px}
 }
+
+/* Real custom builds photographed in the showroom */
+.showroom-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px}
+.showroom-photo{margin:0;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.showroom-photo a{display:block;overflow:hidden;aspect-ratio:4/3}
+.showroom-photo img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.showroom-photo a:hover img{transform:scale(1.03)}
+.showroom-photo figcaption{padding:11px 16px;font-weight:600;color:var(--ink)}
+#showroom-custom-builds{scroll-margin-top:140px}
+@media(max-width:900px){.showroom-photos{grid-template-columns:repeat(2,1fr);gap:12px}}
+@media(max-width:540px){.showroom-photos{grid-template-columns:1fr}}
