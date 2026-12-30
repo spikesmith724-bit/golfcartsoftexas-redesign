@@ -491,3 +491,4 @@ a.model .more{display:inline-block;margin-top:4px;font-weight:700;color:var(--li
  animation:gcotSheen 6s ease-in-out 0.6s infinite}
 @keyframes gcotSheen{0%{background-position:100% 0}35%{background-position:0% 0}100%{background-position:0% 0}}
 @media(prefers-reduced-motion:reduce){.home-title-v3 .home-business-name{animation:none;background-position:50% 0}}
+@media(max-width:600px){.home-hero{padding-top:34px;overflow:hidden}.home-title-v3 .home-business-name::after{width:100vw;margin-left:calc(50% - 50vw);margin-right:0;border-radius:0;height:4px}}
