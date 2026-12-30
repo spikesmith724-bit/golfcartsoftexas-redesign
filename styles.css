@@ -481,3 +481,13 @@ a.model .more{display:inline-block;margin-top:4px;font-weight:700;color:var(--li
 .home-header .brand strong{color:#111;opacity:1;font-weight:800}@media(max-width:600px){.home-header .brand strong{font-size:clamp(1.9rem,9.6vw,2.6rem);white-space:normal;line-height:.92;max-width:7.2em}.home-header .brand img{height:72px}.home-header .brand small{display:none}}@media(max-width:360px){.home-header .brand strong{font-size:1.75rem}}@media(min-width:1241px){.home-header .brand strong{font-size:2.3rem}}
 @media(min-width:1241px){.home-header .brand strong{font-size:2.2rem}}
 @media(max-width:600px){.home-title-v3 .home-business-name{text-align:center}.home-title-v3 .home-business-name::after{margin-left:auto;margin-right:auto}}
+
+/* Chrome sheen on hero business name */
+.home-title-v3 .home-business-name{
+ background:linear-gradient(100deg,#ffffff 0%,#dfe6ec 30%,#ffffff 42%,#9fb0bd 50%,#ffffff 58%,#e9eef2 70%,#ffffff 100%);
+ background-size:250% 100%;background-position:100% 0;
+ -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+ text-shadow:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(141,198,63,.45));
+ animation:gcotSheen 6s ease-in-out 0.6s infinite}
+@keyframes gcotSheen{0%{background-position:100% 0}35%{background-position:0% 0}100%{background-position:0% 0}}
+@media(prefers-reduced-motion:reduce){.home-title-v3 .home-business-name{animation:none;background-position:50% 0}}
