@@ -705,3 +705,10 @@ header .brand strong{font-family:'Exo 2',sans-serif!important;font-weight:900!im
  .facebook-reels .facebook-reels-follow{width:100%;max-width:350px;margin:0 auto;padding:16px 18px;font-size:1.05rem}
 }
 @media(prefers-reduced-motion:reduce){.facebook-reel,.facebook-reels .facebook-reels-follow{transition:none;transform:none}}
+
+/* Performance: <picture> wrappers must not affect layout */
+picture{display:contents}picture>source{display:none}
+
+/* Performance: modern-format hero background (same image, same crop) */
+.home-hero{--hero:image-set(url(img/opt/img-hero-lot-jpg-1920.webp) type("image/webp"),url(img/hero-lot.jpg) type("image/jpeg"))}
+.home-hero{--hero:image-set(url(img/opt/img-hero-lot-jpg-1920.avif) type("image/avif"),url(img/hero-lot.jpg) type("image/jpeg"))}
