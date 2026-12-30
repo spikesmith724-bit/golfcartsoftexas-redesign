@@ -657,6 +657,12 @@ a.card:hover,.inv-card:hover,.showroom-photo:hover{transform:translateY(-5px);bo
 }
 @media(prefers-reduced-motion:reduce){.fb-btn:hover{transform:none}}
 
+/* ===== Polish: inner-page nav stays on one line; inventory buttons match the 12px button radius ===== */
+@media(min-width:1021px){.main-nav>ul>li>a,.main-nav>ul>li>.sub-toggle{white-space:nowrap}
+ .site-header:not(.home-header) .main-nav>ul>li>a:not(.btn),.site-header:not(.home-header) .main-nav>ul>li>.sub-toggle{padding-left:6px;padding-right:6px}}
+@media(min-width:1021px) and (max-width:1100px){.site-header:not(.home-header) .main-nav>ul>li>a:not(.btn),.site-header:not(.home-header) .main-nav>ul>li>.sub-toggle{padding-left:4px;padding-right:4px;font-size:.86rem}}
+.inv-actions .btn{border-radius:12px}
+
 /* NAME FONT (Spike's pick #5, Dec 29 7:09 PM): Exo 2 heavy italic. Do not change. */
 .home-business-name,.home-title-v3 .home-business-name{font-family:'Exo 2',sans-serif!important;font-weight:900!important;font-style:italic!important;letter-spacing:.02em!important;line-height:1.02!important}
 .home-title-v3 .home-business-name{font-size:clamp(2.6rem,4vw,4.2rem)!important}
