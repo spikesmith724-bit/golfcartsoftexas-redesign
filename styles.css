@@ -438,3 +438,18 @@ a.model .more{display:inline-block;margin-top:4px;font-weight:700;color:var(--li
 @media(max-width:540px){.showroom-photos{grid-template-columns:1fr}}
 
 .home-sep{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Dec 29: much bigger business name, tagline lower */
+.home-business-name{font-size:clamp(4.2rem,6.4vw,7rem);margin-bottom:0}
+.home-business-name::after{margin-top:22px}
+.home-tagline{margin-top:1.1em}
+@media(max-width:1020px){.home-business-name{font-size:clamp(3.8rem,11vw,6.5rem)}}
+@media(max-width:600px){.home-business-name{font-size:clamp(3rem,14.5vw,4.6rem)}.home-tagline{margin-top:.9em}}
+.home-header .brand strong{font-size:2.6rem;line-height:1}
+@media(min-width:1021px) and (max-width:1240px){.home-header .brand strong{font-size:2.1rem}}
+@media(max-width:1020px){.home-header .brand strong{font-size:2.4rem}}
+@media(max-width:600px){.home-header .brand strong{font-size:clamp(1.4rem,7.3vw,2.1rem)}}
+@media(max-width:360px){.home-header .brand strong{font-size:1.3rem}}
+@media(min-width:1241px){.home-header .brand strong{font-size:2.35rem;white-space:nowrap}}
+@media(min-width:1021px){.home-header .brand strong{white-space:nowrap}}
+@media(min-width:1241px){.home-header .main-nav a,.home-header .sub-toggle{white-space:nowrap}}
