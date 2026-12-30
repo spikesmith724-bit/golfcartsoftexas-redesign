@@ -455,3 +455,11 @@ a.model .more{display:inline-block;margin-top:4px;font-weight:700;color:var(--li
 @media(min-width:1241px){.home-header .main-nav a,.home-header .sub-toggle{white-space:nowrap}}
 @media(max-width:600px){.home-header .brand strong{font-size:clamp(1.2rem,6.2vw,1.9rem);white-space:nowrap}}@media(max-width:360px){.home-header .brand strong{font-size:1.15rem}}
 @media(min-width:1241px){.home-header .brand strong{font-size:2.05rem}}@media(min-width:1021px) and (max-width:1240px){.home-header .brand strong{font-size:1.75rem}.home-header .brand img{height:84px}}.hero-logo{width:min(460px,100%)}
+
+/* Dec 29 v2: tagline first, balanced name size, readable hero logo */
+.home-title-v2 .home-tagline{margin-top:0;margin-bottom:.35em;font-size:clamp(1.9rem,2.8vw,2.5rem)}
+.home-title-v2 .home-business-name{font-size:clamp(3.4rem,5.2vw,5.6rem);margin-bottom:0}
+.home-title-v2 .home-business-name::after{margin-top:18px}
+@media(max-width:1020px){.home-title-v2 .home-business-name{font-size:clamp(3.2rem,9vw,5.2rem)}}
+@media(max-width:600px){.home-title-v2 .home-business-name{font-size:clamp(2.7rem,12.5vw,3.9rem)}.home-title-v2 .home-tagline{font-size:1.7rem;margin-top:0}}
+.hero-logo{background:rgba(255,255,255,.94);border-radius:28px;padding:18px 20px;box-shadow:0 18px 40px rgba(0,0,0,.35);filter:none}
