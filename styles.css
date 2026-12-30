@@ -635,6 +635,28 @@ a.card:hover,.inv-card:hover,.showroom-photo:hover{transform:translateY(-5px);bo
 @media(min-width:1101px) and (max-width:1240px){.home-header .brand strong{font-size:1.05rem!important}.site-header:not(.home-header) .brand strong{font-size:1.1rem!important}}
 @media(min-width:1021px) and (max-width:1100px){.home-header .brand strong{font-size:1.05rem!important}.site-header:not(.home-header) .brand strong{font-size:1rem!important}}
 
+
+/* ===== Follow us on Facebook buttons ===== */
+.fb-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#1877F2;color:#fff!important;font-family:Inter,sans-serif;font-weight:700;font-size:1rem;line-height:1.2;letter-spacing:.01em;text-decoration:none;padding:13px 24px;border-radius:12px;border:0;box-shadow:0 8px 22px rgba(24,119,242,.32);transition:transform .2s ease,box-shadow .2s ease,background .2s ease;white-space:nowrap}
+.fb-btn:hover,.fb-btn:focus-visible{background:#1466d6;color:#fff!important;transform:translateY(-2px);box-shadow:0 14px 30px rgba(24,119,242,.42)}
+.fb-btn .fb-ico{flex:0 0 auto;width:22px;height:22px;display:block}
+.fb-btn-lg{font-size:1.1rem;padding:15px 30px}
+.fb-btn-lg .fb-ico{width:26px;height:26px}
+.hero-fb{margin-top:16px}
+.footer-fb{margin:18px 0 10px}
+.contact-fb{display:flex;align-items:center;justify-content:space-between;gap:28px;margin-top:48px;padding:32px 36px;background:#fff;border:1px solid var(--hair,rgba(16,20,24,.07));border-radius:16px;box-shadow:0 10px 30px rgba(16,20,24,.08)}
+.contact-fb h2{margin:0 0 6px;font-size:clamp(1.4rem,2.2vw,1.9rem)}
+.contact-fb p{margin:0;color:#555}
+.contact-fb .fb-btn{flex:0 0 auto}
+@media(max-width:600px){
+ .hero-fb{margin-top:12px}
+ .hero-fb .fb-btn{display:flex;width:100%}
+ .footer-fb .fb-btn{display:flex;width:100%;max-width:360px}
+ .contact-fb{flex-direction:column;align-items:stretch;text-align:center;padding:26px 20px;margin-top:32px;gap:18px}
+ .contact-fb .fb-btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.fb-btn:hover{transform:none}}
+
 /* NAME FONT (Spike's pick #5, Dec 29 7:09 PM): Exo 2 heavy italic. Do not change. */
 .home-business-name,.home-title-v3 .home-business-name{font-family:'Exo 2',sans-serif!important;font-weight:900!important;font-style:italic!important;letter-spacing:.02em!important;line-height:1.02!important}
 .home-title-v3 .home-business-name{font-size:clamp(2.6rem,4vw,4.2rem)!important}
