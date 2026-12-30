@@ -674,3 +674,34 @@ a.card:hover,.inv-card:hover,.showroom-photo:hover{transform:translateY(-5px);bo
 header .brand strong{font-family:'Exo 2',sans-serif!important;font-weight:900!important;font-style:italic!important;letter-spacing:.01em!important}
 /* Mobile: center tagline and dealer brands under the centered name (Spike, Dec 29 7:37 PM) */
 @media(max-width:600px){.home-title-v3 .home-tagline{text-align:center!important;display:block;margin-left:auto;margin-right:auto}.home-dealers{text-align:center!important}.home-dealers span{display:block;text-align:center}}
+
+/* Homepage: Watch us on Facebook */
+.sec.facebook-reels{background:radial-gradient(ellipse at 50% 45%,#26372a 0%,var(--ink) 62%);color:#d6dde3;border-top:1px solid rgba(124,194,66,.35);border-bottom:1px solid rgba(124,194,66,.35);text-align:center}
+.facebook-reels-head{max-width:850px;margin:0 auto 40px}
+.facebook-reels .eyebrow{color:#96e61e}
+.sec.facebook-reels h2#facebook-reels-title{font-family:'Exo 2',sans-serif;font-weight:900;font-style:italic;font-size:clamp(2.5rem,5.2vw,4.4rem);line-height:1.1;letter-spacing:-.015em;text-transform:uppercase;color:#fff;margin:0 0 18px;text-wrap:balance}
+.facebook-reels h2#facebook-reels-title span{color:#96e61e}
+.facebook-reels .facebook-reels-intro{margin:0;color:#d6dde3;font-size:1.12rem}
+.facebook-reels-grid{display:grid;grid-template-columns:repeat(2,minmax(0,380px));justify-content:center;gap:44px;align-items:start}
+.facebook-reel{margin:0;min-width:0;background:linear-gradient(180deg,#252e36,#1a2026);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:8px;box-shadow:0 24px 60px rgba(0,0,0,.38);transition:border-color .2s ease,box-shadow .2s ease}
+.facebook-reel:hover,.facebook-reel:focus-within{border-color:rgba(150,230,30,.65);box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(150,230,30,.15)}
+.facebook-reel video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;background:#0c0f12;border-radius:13px}
+.facebook-reel video:focus-visible{outline:3px solid #96e61e;outline-offset:2px}
+.facebook-reel figcaption{padding:20px 10px 14px;text-align:center;color:#fff;font-family:'Barlow Condensed',Inter,sans-serif;font-size:1.55rem;font-weight:700;line-height:1.12;text-wrap:balance}
+.facebook-reels-cta{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:38px}
+.facebook-reels-cta p{margin:0;color:#d6dde3}
+.facebook-reels .facebook-reels-follow{background:#96e61e;color:#14181d!important;font-size:1.12rem;font-weight:700;padding:17px 34px;box-shadow:0 10px 30px rgba(124,194,66,.28)}
+.facebook-reels .facebook-reels-follow:hover,.facebook-reels .facebook-reels-follow:focus-visible{background:#acf04c;color:#14181d!important;box-shadow:0 14px 34px rgba(124,194,66,.4)}
+.facebook-reels .facebook-reels-follow:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@media(max-width:700px){
+ .sec.facebook-reels{padding:60px 0}
+ .facebook-reels-head{margin-bottom:28px;text-align:center}
+ .sec.facebook-reels h2#facebook-reels-title{font-size:clamp(2rem,10vw,3.2rem);text-align:center}
+ .facebook-reels .facebook-reels-intro{font-size:1rem;text-align:center}
+ .facebook-reels-grid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+ .facebook-reel{width:100%;max-width:350px;margin:0 auto}
+ .facebook-reel figcaption{font-size:1.35rem;padding:16px 8px 10px}
+ .facebook-reels-cta{margin-top:30px;text-align:center}
+ .facebook-reels .facebook-reels-follow{width:100%;max-width:350px;margin:0 auto;padding:16px 18px;font-size:1.05rem}
+}
+@media(prefers-reduced-motion:reduce){.facebook-reel,.facebook-reels .facebook-reels-follow{transition:none;transform:none}}
