@@ -706,6 +706,11 @@ header .brand strong{font-family:'Exo 2',sans-serif!important;font-weight:900!im
 }
 @media(prefers-reduced-motion:reduce){.facebook-reel,.facebook-reels .facebook-reels-follow{transition:none;transform:none}}
 
+/* Fix (Dec 29 11:58 PM): last letter of the chrome name was cut off because the
+   sheen background only painted the block's box. Size the box to the text. */
+.home-title-v3 .home-business-name{width:fit-content;max-width:none;padding-right:.18em;padding-left:.04em;box-sizing:content-box}
+@media(max-width:600px){.home-title-v3 .home-business-name{margin-left:auto;margin-right:auto}}
+
 /* Performance: <picture> wrappers must not affect layout */
 picture{display:contents}picture>source{display:none}
 
