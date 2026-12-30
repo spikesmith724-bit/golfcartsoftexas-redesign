@@ -478,3 +478,5 @@ a.model .more{display:inline-block;margin-top:4px;font-weight:700;color:var(--li
 @media(max-width:360px){.home-header .brand strong{font-size:1.3rem}}
 .home-dealers{margin-top:10px}
 @media(min-width:1241px){.home-header .brand strong{font-size:2.2rem}}@media(min-width:1021px) and (max-width:1240px){.home-header .brand strong{font-size:1.85rem}}
+.home-header .brand strong{color:#111;opacity:1;font-weight:800}@media(max-width:600px){.home-header .brand strong{font-size:clamp(1.9rem,9.6vw,2.6rem);white-space:normal;line-height:.92;max-width:7.2em}.home-header .brand img{height:72px}.home-header .brand small{display:none}}@media(max-width:360px){.home-header .brand strong{font-size:1.75rem}}@media(min-width:1241px){.home-header .brand strong{font-size:2.3rem}}
+@media(min-width:1241px){.home-header .brand strong{font-size:2.2rem}}
