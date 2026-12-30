@@ -100,6 +100,20 @@ document.querySelectorAll("form.js-gct-form").forEach(function(form){
   var cart=qs("cart")||qs("interest");
   var cartField=form.querySelector("#interested-cart")||form.querySelector('[name="interested_cart"]');
   if(cart && cartField) cartField.value=cart;
+  if(form.id==="quoteForm" && qs("preapproval")==="1"){
+    var yes=form.querySelector('[name="financing"][value="Yes"]');
+    if(yes)yes.checked=true;
+    var subject=form.querySelector('[name="_subject"]');
+    if(subject)subject.value="Website pre-approval request — Golf Carts of Texas";
+    var msg=form.querySelector('[name="message"]');
+    if(msg && !msg.value)msg.value="I'd like to get pre-approved for financing (no hard credit pull).";
+    var note=document.createElement("p");
+    note.className="full lead-p";
+    note.textContent="Get Pre-Approved — No Hard Credit Pull. Send this form and our team will follow up with you.";
+    form.insertBefore(note,form.firstChild);
+    var submit=form.querySelector('[type="submit"]');
+    if(submit)submit.textContent="Request Pre-Approval";
+  }
   var next=form.querySelector('[name="_next"]');
   if(next && form.getAttribute("data-thanks")){
     try{next.value=new URL(form.getAttribute("data-thanks"), location.href).href}catch(e){}
@@ -117,7 +131,7 @@ document.querySelectorAll("form.js-gct-form").forEach(function(form){
     mailBtn.addEventListener("click",function(){
       var to=form.getAttribute("data-to")||"Golfcartsoftexas@gmail.com";
       var kind=form.getAttribute("data-kind")||"quote";
-      var subject=kind==="trade-in"?"Website trade-in request":"Website quote request";
+      var subject=kind==="trade-in"?"Website trade-in request":(form.id==="quoteForm"&&qs("preapproval")==="1"?"Website pre-approval request":"Website quote request");
       location.href="mailto:"+to+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(mailtoBody(form));
     });
   }
