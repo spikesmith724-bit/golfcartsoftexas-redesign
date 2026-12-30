@@ -492,3 +492,58 @@ a.model .more{display:inline-block;margin-top:4px;font-weight:700;color:var(--li
 @keyframes gcotSheen{0%{background-position:100% 0}35%{background-position:0% 0}100%{background-position:0% 0}}
 @media(prefers-reduced-motion:reduce){.home-title-v3 .home-business-name{animation:none;background-position:50% 0}}
 @media(max-width:600px){.home-hero{padding-top:34px;overflow:hidden}.home-title-v3 .home-business-name::after{width:100vw;margin-left:calc(50% - 50vw);margin-right:0;border-radius:0;height:4px}}
+
+
+/* Orbitron wordmark: hero business name + header brand name */
+.home-title-v3 .home-business-name,.brand strong{font-family:'Orbitron','Barlow Condensed',Inter,sans-serif;font-weight:900}
+.home-title-v3 .home-business-name{letter-spacing:.02em;line-height:1.05}
+.brand strong{letter-spacing:.01em}
+@media(min-width:1241px){.home-title-v3 .home-business-name{font-size:clamp(2.6rem,3.5vw,3.3rem)}.home-header .brand strong{font-size:1.45rem}}
+@media(min-width:1021px) and (max-width:1240px){.home-title-v3 .home-business-name{font-size:2.5rem}.home-header .brand strong{font-size:1.15rem}}
+@media(min-width:801px) and (max-width:1020px){.home-title-v3 .home-business-name{font-size:clamp(2.8rem,4.6vw,3.4rem)}.home-header .brand strong{font-size:1.7rem}}
+@media(min-width:601px) and (max-width:800px){.home-title-v3 .home-business-name{font-size:clamp(2.4rem,5.4vw,3rem)}}
+@media(max-width:600px){.home-title-v3 .home-business-name{font-size:clamp(1.9rem,9.2vw,2.6rem);line-height:1.18;letter-spacing:.03em}.home-header .brand strong{font-size:clamp(1.15rem,5.6vw,1.55rem);line-height:1.15}}
+@media(max-width:360px){.home-title-v3 .home-business-name{font-size:1.8rem}.home-header .brand strong{font-size:1.1rem}}
+
+/* Orbitron tuning: spacing, one line on desktop, two balanced lines on phones */
+.nm-br{display:none}
+.home-title-v3 .home-business-name{letter-spacing:.06em;text-transform:uppercase}
+.brand strong{letter-spacing:.04em;text-transform:uppercase}
+@media(min-width:1241px){.home-title-v3 .home-business-name{font-size:2.85rem;white-space:nowrap}.home-header .brand strong{font-size:1.08rem;white-space:nowrap}}
+@media(min-width:1021px) and (max-width:1240px){.home-title-v3 .home-business-name{font-size:2.3rem;white-space:nowrap}.home-header .brand strong{font-size:.92rem;white-space:nowrap}}
+@media(min-width:1021px) and (max-width:1100px){.home-title-v3 .home-business-name{font-size:2.1rem}.home-header .brand strong{font-size:.86rem}}
+@media(min-width:801px) and (max-width:1020px){.home-title-v3 .home-business-name{font-size:2.6rem}.home-header .brand strong{font-size:1.5rem}}
+@media(min-width:601px) and (max-width:800px){.home-title-v3 .home-business-name{font-size:2.6rem;white-space:nowrap}}
+@media(max-width:600px){
+ .nm-br{display:inline}
+ .home-title-v3 .home-business-name{font-size:clamp(1.7rem,7.6vw,2.1rem);letter-spacing:.06em;line-height:1.3}
+ .home-header .brand strong{font-size:clamp(1.05rem,4.9vw,1.3rem);line-height:1.35;max-width:none}
+}
+@media(max-width:360px){.home-title-v3 .home-business-name{font-size:1.6rem}.home-header .brand strong{font-size:1rem}}
+
+/* Inner pages: keep the Orbitron header name on one line on desktop, clear of the nav */
+@media(min-width:601px){.brand strong{white-space:nowrap}}
+@media(min-width:1241px){.site-header:not(.home-header) .brand strong{font-size:1.3rem}}
+@media(min-width:1101px) and (max-width:1240px){.site-header:not(.home-header) .brand strong{font-size:1.1rem}}
+@media(min-width:1021px) and (max-width:1100px){.site-header:not(.home-header) .brand strong{font-size:.8rem}}
+@media(min-width:801px) and (max-width:1020px){.site-header:not(.home-header) .brand strong{font-size:1.45rem}}
+@media(min-width:601px) and (max-width:800px){.site-header:not(.home-header) .brand strong{font-size:1.3rem}}
+@media(max-width:600px){.site-header:not(.home-header) .brand strong{font-size:clamp(1rem,4.6vw,1.2rem);line-height:1.35}}
+
+/* Header wordmark: two stacked lines on desktop so it stays big and clear of the nav */
+@media(min-width:601px){
+ .brand strong .nm-br{display:inline}
+ .brand strong{white-space:normal!important;line-height:1.25;letter-spacing:.05em}
+ .home-header .brand strong{font-size:1.6rem!important}
+ .site-header:not(.home-header) .brand strong{font-size:1.45rem!important}
+}
+@media(min-width:1021px) and (max-width:1240px){
+ .home-header .brand strong{font-size:1.35rem!important}
+ .site-header:not(.home-header) .brand strong{font-size:1.2rem!important}
+ .site-header:not(.home-header) .main-nav a:not(.btn),.site-header:not(.home-header) .sub-toggle{padding-left:7px;padding-right:7px}
+}
+@media(min-width:1021px) and (max-width:1100px){
+ .home-header .brand strong{font-size:1.25rem!important}
+ .site-header:not(.home-header) .brand strong{font-size:1.1rem!important}
+ .site-header:not(.home-header) .main-nav a:not(.btn),.site-header:not(.home-header) .sub-toggle{padding-left:5px;padding-right:5px;font-size:.88rem}
+}
