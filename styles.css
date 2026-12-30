@@ -436,3 +436,5 @@ a.model .more{display:inline-block;margin-top:4px;font-weight:700;color:var(--li
 #showroom-custom-builds{scroll-margin-top:140px}
 @media(max-width:900px){.showroom-photos{grid-template-columns:repeat(2,1fr);gap:12px}}
 @media(max-width:540px){.showroom-photos{grid-template-columns:1fr}}
+
+.home-sep{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
