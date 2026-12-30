@@ -594,3 +594,43 @@ a.card:hover,.inv-card:hover,.showroom-photo:hover{transform:translateY(-5px);bo
  .btn:hover,a.card:hover,.inv-card:hover,.showroom-photo:hover{transform:none}
  .gallery a:hover img,.showroom-photo a:hover img{transform:none}
 }
+
+
+/* Montserrat wordmark for hero name and header brand (Spike's pick) */
+.home-title-v3 .home-business-name{font-family:'Montserrat','Barlow Condensed',Inter,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.2em;line-height:1.15}
+.brand strong{font-family:'Montserrat','Barlow Condensed',Inter,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+@media(min-width:1021px){
+ .home-title-v3 .home-business-name{font-size:clamp(2rem,3vw,3rem);white-space:nowrap}
+ .home-title-v3 .home-business-name .nm-br{display:none}
+ .brand strong{white-space:nowrap!important;line-height:1.1}
+ .brand strong .nm-br{display:none}
+ .home-header .brand strong{font-size:1.4rem!important}
+ .site-header:not(.home-header) .brand strong{font-size:1.4rem!important}
+}
+@media(min-width:1021px) and (max-width:1240px){
+ .home-header .brand strong{font-size:1.15rem!important}
+ .site-header:not(.home-header) .brand strong{font-size:1.1rem!important}
+}
+@media(min-width:601px) and (max-width:1020px){
+ .brand strong{white-space:nowrap!important}
+ .brand strong .nm-br{display:none}
+ .home-header .brand strong{font-size:1.5rem!important}
+ .site-header:not(.home-header) .brand strong{font-size:1.4rem!important}
+}
+@media(max-width:600px){
+ .home-title-v3 .home-business-name{font-size:clamp(1.9rem,8.6vw,2.5rem);letter-spacing:.16em;line-height:1.15;text-align:center}
+ .home-title-v3 .home-business-name .nm-br{display:inline}
+ .brand strong .nm-br{display:inline}
+ .home-header .brand strong{font-size:1.1rem!important;line-height:1.35}
+ .site-header:not(.home-header) .brand strong{font-size:1.1rem!important;line-height:1.35}
+}
+@media(max-width:360px){
+ .home-title-v3 .home-business-name{font-size:1.75rem}
+ .home-header .brand strong,.site-header:not(.home-header) .brand strong{font-size:1rem!important}
+}
+
+/* Montserrat header: weight 700 and sizes that clear the nav */
+.brand strong,.home-header .brand strong,.site-header .brand strong{font-weight:700}
+@media(min-width:1241px){.home-header .brand strong{font-size:1.2rem!important}.site-header:not(.home-header) .brand strong{font-size:1.3rem!important}}
+@media(min-width:1101px) and (max-width:1240px){.home-header .brand strong{font-size:1.05rem!important}.site-header:not(.home-header) .brand strong{font-size:1.1rem!important}}
+@media(min-width:1021px) and (max-width:1100px){.home-header .brand strong{font-size:1.05rem!important}.site-header:not(.home-header) .brand strong{font-size:1rem!important}}
