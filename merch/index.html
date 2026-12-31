@@ -55,6 +55,57 @@
 .merch-page button.merch-color-dot:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .merch-page .merch-color-name{font-size:.78rem;color:#c4ced4;font-weight:600;line-height:1.2;margin-left:2px}
 @media(prefers-reduced-motion:reduce){.merch-page a.merch-buy{transition:none}}
+.merch-page .collector-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;align-items:stretch}
+.merch-page .collector-layout>*{min-width:0}
+.merch-page .collector-calendar{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;padding:30px;border:1px solid rgba(173,231,110,.48);border-radius:18px;background:linear-gradient(125deg,rgba(141,198,63,.14),transparent 43%),radial-gradient(ellipse at 100% 100%,rgba(141,198,63,.19),transparent 60%),linear-gradient(145deg,#20282b,#0b0f11 70%);box-shadow:0 0 28px rgba(141,198,63,.16),inset 0 1px 0 rgba(255,255,255,.13)}
+.merch-page .collector-calendar:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:repeating-linear-gradient(-45deg,#b6f27d 0 12px,#111619 12px 20px,#e5ebed 20px 25px,#111619 25px 30px);opacity:.85;z-index:-1}
+.merch-page .collector-calendar:after{content:"";position:absolute;pointer-events:none;width:55%;height:180%;top:-40%;right:-27%;transform:rotate(25deg);background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 15px);z-index:-1}
+.merch-page .collector-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.merch-page .collector-kicker{display:flex;align-items:center;gap:10px;margin:0 0 10px;color:#b6f27d;font-family:'Exo 2',sans-serif;font-size:.78rem;font-weight:900;font-style:italic;letter-spacing:.15em;text-transform:uppercase}
+.merch-page .collector-kicker:before{content:"";width:9px;height:9px;background:#b6f27d;transform:skewX(-20deg);box-shadow:0 0 10px #b6f27d}
+.merch-page .collector-calendar h3{margin:0;font-family:'Exo 2',sans-serif;font-size:clamp(2rem,3.25vw,3.35rem);font-weight:900;font-style:italic;text-transform:uppercase;line-height:1.08;letter-spacing:-.015em}
+.merch-page .collector-calendar h3>span{display:block;width:fit-content;max-width:100%;box-sizing:border-box}
+.merch-page .collector-calendar-accent{padding:.04em .18em .1em .04em;color:#b6f27d;text-shadow:0 0 18px rgba(141,198,63,.5),0 3px 2px rgba(0,0,0,.6)}
+.merch-page .collector-calendar-clock{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:105px;padding:15px 12px;border:1px solid rgba(182,242,125,.7);background:linear-gradient(160deg,#293b1c,#111a0e);box-shadow:0 0 20px rgba(141,198,63,.28),inset 0 0 12px rgba(141,198,63,.12);transform:rotate(5deg);border-radius:6px}
+.merch-page .collector-calendar-clock strong{font-family:'Exo 2',sans-serif;font-size:2rem;font-weight:900;font-style:italic;line-height:1;color:#c6fa94;text-shadow:0 0 14px rgba(141,198,63,.55);white-space:nowrap}
+.merch-page .collector-calendar-clock>span{margin-top:5px;font-size:.67rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e1e8eb;white-space:nowrap}
+.merch-page .collector-calendar-intro{margin:14px 0 22px;color:#d0d9de;font-size:.95rem;line-height:1.45}
+.merch-page .collector-drop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;list-style:none;margin:0;padding:0}
+.merch-page .collector-drop{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px;margin:0;padding:13px 14px;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.14);border-left:3px solid rgba(213,222,228,.45);border-radius:7px;box-sizing:border-box}
+.merch-page .collector-drop-month{font-family:'Exo 2',sans-serif;font-size:1.08rem;font-weight:900;font-style:italic;text-transform:uppercase;line-height:1.2;color:#f4f7f8;padding-right:3px}
+.merch-page .collector-drop-status{font-size:.9rem;line-height:1.3;color:#cbd5db;font-weight:600}
+.merch-page .collector-drop.is-out{border-color:rgba(182,242,125,.65);background:linear-gradient(135deg,rgba(141,198,63,.3),rgba(141,198,63,.08));box-shadow:0 0 14px rgba(141,198,63,.15)}
+.merch-page .collector-drop.is-out .collector-drop-status{color:#c6fa94;font-family:'Exo 2',sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;text-shadow:0 0 10px rgba(141,198,63,.5)}
+.merch-page .collector-drop.is-next{border-color:rgba(182,242,125,.45);border-left-color:#b6f27d}
+.merch-page .collector-drop.is-next .collector-drop-status{color:#c6fa94}
+@media(min-width:1001px){
+ .merch-page .collector-layout-solo{grid-template-columns:minmax(0,1fr) minmax(0,2.25fr)}
+ .merch-page .collector-layout-solo .merch-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:1000px){
+ .merch-page .collector-calendar{padding:23px 20px}
+ .merch-page .collector-calendar h3{font-size:clamp(1.8rem,4.5vw,2.8rem)}
+}
+@media(max-width:600px){
+ .merch-page .collector-layout{gap:20px}
+ .merch-page .collector-calendar{padding:23px 12px 14px;border-radius:13px}
+ .merch-page .collector-calendar-head{align-items:flex-start;gap:10px;padding:0 3px}
+ .merch-page .collector-kicker{font-size:.65rem;letter-spacing:.1em;margin-bottom:9px;gap:7px}
+ .merch-page .collector-calendar h3{font-size:clamp(1.65rem,7.5vw,2.35rem)}
+ .merch-page .collector-calendar-head{display:block}
+ .merch-page .collector-calendar-clock{display:none}
+ .merch-page .collector-kicker{justify-content:space-between}
+ .merch-page .collector-kicker:before{display:none}
+ .merch-page .collector-kicker:after{content:"9 AM CT";margin-left:auto;padding:5px 9px;border:1px solid rgba(182,242,125,.7);border-radius:4px;background:#203016;letter-spacing:.06em;box-shadow:0 0 12px rgba(141,198,63,.25);transform:rotate(3deg)}
+ .merch-page .collector-calendar-intro{padding:0 3px;margin:12px 0 16px;font-size:.86rem}
+ .merch-page .collector-drop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .merch-page .collector-drop{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 4px;padding:9px 8px;min-height:52px;border-left-width:2px}
+ .merch-page .collector-drop-month{font-size:.86rem}
+ .merch-page .collector-drop-status{font-size:.76rem;white-space:nowrap}
+}
+@media(min-width:601px) and (max-width:700px){
+ .merch-page .collector-drop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 <section class="merch-hero"><div class="wrap">
 <p class="merch-kicker">Golf Carts of Texas Merch</p>
@@ -67,10 +118,17 @@
 </div></section>
 <section class="merch-section" id="collector-2027"><div class="wrap">
 <div class="merch-section-head"><div><h2><span class="merch-chrome">2027 Monthly Collector Series</span></h2><p>Start the year with the first shirt in the 2027 collector series.</p></div><span class="merch-count">01 shirt</span></div>
-<div class="merch-grid"><article class="merch-card">
+<div class="collector-layout collector-layout-solo"><div class="merch-grid"><article class="merch-card">
 <div class="merch-visual"><picture><img src="../img/merch/hello-2027-front-back-v3-1000.webp" srcset="../img/merch/hello-2027-front-back-v3-600.webp 600w, ../img/merch/hello-2027-front-back-v3-1000.webp 1000w" sizes="(max-width:560px) 100vw, (max-width:900px) 50vw, 370px" alt="January 2027 - Happy New Year Golf Carts of Texas shirt, front and back" width="1000" height="1060" loading="eager" fetchpriority="high" decoding="async"></picture><a class="merch-buy" href="https://golfcartsoftexas.printful.me/product/happy-new-year-2027-tee" target="_blank" rel="noopener noreferrer" aria-label="Buy Now: January 2027 - Happy New Year (opens in a new tab)"><span class="merch-buy-text">Buy Now</span></a></div>
 <div class="merch-info"><div class="merch-title-row"><h3>January 2027 - Happy New Year</h3></div><p class="merch-blurb">01 of 12. Start the year with fireworks.</p><div class="merch-footer-row"><div class="merch-colors" role="group" aria-label="Available colors: Black, Navy, Dark Grey Heather, Maroon"><button type="button" class="merch-color-dot" style="background:#0c0c0c" title="Black" aria-label="Black" aria-pressed="true" data-color="Black" data-src="../img/merch/hello-2027-front-back-v3-1000.webp" data-srcset="../img/merch/hello-2027-front-back-v3-600.webp 600w, ../img/merch/hello-2027-front-back-v3-1000.webp 1000w"></button><button type="button" class="merch-color-dot" style="background:#212642" title="Navy" aria-label="Navy" aria-pressed="false" data-color="Navy" data-src="../img/merch/hello-2027-front-back-v3-c-navy-1000.webp" data-srcset="../img/merch/hello-2027-front-back-v3-c-navy-600.webp 600w, ../img/merch/hello-2027-front-back-v3-c-navy-1000.webp 1000w"></button><button type="button" class="merch-color-dot" style="background:#3E3C3D" title="Dark Grey Heather" aria-label="Dark Grey Heather" aria-pressed="false" data-color="Dark Grey Heather" data-src="../img/merch/hello-2027-front-back-v3-c-dark-grey-heather-1000.webp" data-srcset="../img/merch/hello-2027-front-back-v3-c-dark-grey-heather-600.webp 600w, ../img/merch/hello-2027-front-back-v3-c-dark-grey-heather-1000.webp 1000w"></button><button type="button" class="merch-color-dot" style="background:#721d37" title="Maroon" aria-label="Maroon" aria-pressed="false" data-color="Maroon" data-src="../img/merch/hello-2027-front-back-v3-c-maroon-1000.webp" data-srcset="../img/merch/hello-2027-front-back-v3-c-maroon-600.webp 600w, ../img/merch/hello-2027-front-back-v3-c-maroon-1000.webp 1000w"></button><span class="merch-color-name" aria-live="polite">Black</span></div><p class="merch-price"><span class="merch-price-text" aria-label="Price $20">$20</span></p></div></div>
-</article></div>
+</article></div><aside class="collector-calendar" aria-labelledby="collector-calendar-title">
+<div class="collector-calendar-head"><div>
+<p class="collector-kicker">2027 Drop Calendar</p>
+<h3 id="collector-calendar-title"><span class="merch-chrome">New shirt every month.</span><span class="collector-calendar-accent">Mark your calendar.</span></h3>
+</div><span class="collector-calendar-clock"><strong>9 AM</strong><span>Central Time</span></span></div>
+<p class="collector-calendar-intro">Each shirt drops on the first Friday of the month before.</p>
+<ol class="collector-drop-grid"><li class="collector-drop is-out"><span class="collector-drop-month">January</span><span class="collector-drop-status">Out now</span></li><li class="collector-drop is-next"><span class="collector-drop-month">February</span><time class="collector-drop-status" datetime="2027-01-01T09:00:00-06:00">Fri Jan 1</time></li><li class="collector-drop"><span class="collector-drop-month">March</span><time class="collector-drop-status" datetime="2027-02-05T09:00:00-06:00">Fri Feb 5</time></li><li class="collector-drop"><span class="collector-drop-month">April</span><time class="collector-drop-status" datetime="2027-03-05T09:00:00-06:00">Fri Mar 5</time></li><li class="collector-drop"><span class="collector-drop-month">May</span><time class="collector-drop-status" datetime="2027-04-02T09:00:00-05:00">Fri Apr 2</time></li><li class="collector-drop"><span class="collector-drop-month">June</span><time class="collector-drop-status" datetime="2027-05-07T09:00:00-05:00">Fri May 7</time></li><li class="collector-drop"><span class="collector-drop-month">July</span><time class="collector-drop-status" datetime="2027-06-04T09:00:00-05:00">Fri Jun 4</time></li><li class="collector-drop"><span class="collector-drop-month">August</span><time class="collector-drop-status" datetime="2027-07-02T09:00:00-05:00">Fri Jul 2</time></li><li class="collector-drop"><span class="collector-drop-month">September</span><time class="collector-drop-status" datetime="2027-08-06T09:00:00-05:00">Fri Aug 6</time></li><li class="collector-drop"><span class="collector-drop-month">October</span><time class="collector-drop-status" datetime="2027-09-03T09:00:00-05:00">Fri Sep 3</time></li><li class="collector-drop"><span class="collector-drop-month">November</span><time class="collector-drop-status" datetime="2027-10-01T09:00:00-05:00">Fri Oct 1</time></li><li class="collector-drop"><span class="collector-drop-month">December</span><time class="collector-drop-status" datetime="2027-11-05T09:00:00-05:00">Fri Nov 5</time></li></ol>
+</aside></div>
 </div></section><section class="merch-section" id="unisex"><div class="wrap">
 <div class="merch-section-head"><div><h2><span class="merch-chrome">Unisex Tees</span></h2><p>For garage days, coastal runs, and taking the long way home.</p></div><span class="merch-count">07 shirts</span></div>
 <div class="merch-grid"><article class="merch-card">
