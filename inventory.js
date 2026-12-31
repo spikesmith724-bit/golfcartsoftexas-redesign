@@ -41,6 +41,7 @@
   }
 
   function money(n) {
+    if (!Number(n)) return "Call for price";
     return "$" + Number(n).toLocaleString("en-US");
   }
 
