@@ -348,6 +348,45 @@ document.querySelectorAll("form.js-gct-form").forEach(function(form){
       if(!r.ok||!j||j.success!==true||!j.submission||typeof j.submission.hashId!=="string"||!j.submission.hashId){
         throw new Error(serverError(j,r.status));
       }
+      // Also mirror the lead into Supabase for the dealer portal (never blocks or breaks Forminit).
+      try{
+        var supaCfg=window.GCT_SUPABASE||{url:"https://shotmceudbjhwsjezzeb.supabase.co",anonKey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNob3RtY2V1ZGJqaHdzamV6emViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3ODQ1MTcsImV4cCI6MjExNDM2MDUxN30.cEFXSsGnDeEn2uMk8lmsZK44nuiofk6Fa-PflN3uFqU"};
+        var kindAttr=form.getAttribute("data-kind")||"quote";
+        var leadSource="Website Quote";
+        if(kindAttr==="trade-in")leadSource="Website Trade-In";
+        else if(form.id==="quoteForm"&&qs("preapproval")==="1")leadSource="Website Pre-Approval";
+        else if(/\/contact-us(?:\/|\/index\.html)?$/.test(location.pathname))leadSource="Website Contact";
+        var locVal=val("preferred_location");
+        var shopVal=/galveston/i.test(locVal)?"Galveston":(/bacliff/i.test(locVal)?"Bacliff":locVal);
+        var tradeParts=[val("year"),val("make_model"),val("powertrain"),val("condition")].filter(Boolean);
+        var leadPayload={
+          name:name,
+          phone:intl||phone,
+          email:val("email"),
+          source:leadSource,
+          request_type:subjectText||"Website quote request — Golf Carts of Texas",
+          cart_of_interest:val("interested_cart"),
+          trade_in_details:tradeParts.join(" · "),
+          shop:shopVal,
+          status:"New",
+          message:val("message"),
+          source_page:location.origin+location.pathname,
+          financing:val("financing"),
+          external_id:j.submission.hashId
+        };
+        fetch(supaCfg.url+"/rest/v1/leads",{
+          method:"POST",
+          headers:{
+            "Content-Type":"application/json",
+            "apikey":supaCfg.anonKey,
+            "Authorization":"Bearer "+supaCfg.anonKey,
+            "Prefer":"return=minimal"
+          },
+          body:JSON.stringify(leadPayload),
+          credentials:"omit",
+          keepalive:true
+        }).catch(function(){});
+      }catch(leadErr){}
       return j;
     })();
 

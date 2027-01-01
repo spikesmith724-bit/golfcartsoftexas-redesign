@@ -1,12 +1,15 @@
-/* Live inventory: loads from the Google Sheet CSV, with a built-in
-   fallback if the fetch fails. Sheet:
-   https://docs.google.com/spreadsheets/d/1Kfi0s5Kn7eD6Jo98lKKRXTQhcTGq-BGguRJKqz-ozCU/edit
-   CSV: https://docs.google.com/spreadsheets/d/1Kfi0s5Kn7eD6Jo98lKKRXTQhcTGq-BGguRJKqz-ozCU/gviz/tq?tqx=out:csv&sheet=Inventory
+/* Live inventory: loads from Supabase (visible carts), falling back to the
+   Google Sheet CSV if Supabase is unreachable, and finally to a built-in list.
+   Sheet: https://docs.google.com/spreadsheets/d/1Kfi0s5Kn7eD6Jo98lKKRXTQhcTGq-BGguRJKqz-ozCU/edit
 */
 (function () {
   var OCTANE = "https://octane.co/flex/132077/";
   var PHONES = { Bacliff: "281-559-3171", Galveston: "409-256-7717" };
   var SHEET_CSV = "https://docs.google.com/spreadsheets/d/1Kfi0s5Kn7eD6Jo98lKKRXTQhcTGq-BGguRJKqz-ozCU/gviz/tq?tqx=out:csv&sheet=Inventory";
+  var SUPA_CFG = window.GCT_SUPABASE || {
+    url: "https://shotmceudbjhwsjezzeb.supabase.co",
+    anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNob3RtY2V1ZGJqaHdzamV6emViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3ODQ1MTcsImV4cCI6MjExNDM2MDUxN30.cEFXSsGnDeEn2uMk8lmsZK44nuiofk6Fa-PflN3uFqU"
+  };
 
   // Fallback rows, shaped like the Sheet (Photo, Brand, Model, Year,
   // Condition, Color, Seats, Lifted, StreetLegal, Price, Status, Location).
@@ -33,7 +36,7 @@
   var prefix = grid.getAttribute("data-prefix") || "";
 
   function esc(s) {
-    return String(s)
+    return String(s == null ? "" : s)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
@@ -51,29 +54,30 @@
 
   function parsePrice(v) {
     if (typeof v === "number" && isFinite(v)) return v;
-    var n = String(v == null ? "" : v).replace(/[^0-9.]/g, "");
-    return n ? Number(n) : 0;
+    var n = Number(String(v || "").replace(/[^0-9.]/g, ""));
+    return isFinite(n) && n > 0 ? n : "";
   }
 
   function parseNumber(v) {
     if (typeof v === "number" && isFinite(v)) return v;
-    var n = String(v == null ? "" : v).replace(/[^0-9]/g, "");
-    return n ? Number(n) : "";
+    var s = String(v || "").trim();
+    if (!s) return "";
+    var n = Number(s);
+    return isFinite(n) ? n : "";
   }
 
-  // RFC-style CSV parser: quoted commas, escaped quotes, CRLF, BOM.
   function parseCSV(text) {
-    text = String(text || "").replace(/^\uFEFF/, "");
     var rows = [];
     var row = [];
     var cell = "";
-    var i = 0;
     var inQuotes = false;
-    while (i < text.length) {
+    var i = 0;
+    var len = text.length;
+    while (i < len) {
       var c = text.charAt(i);
       if (inQuotes) {
         if (c === '"') {
-          if (text.charAt(i + 1) === '"') {
+          if (i + 1 < len && text.charAt(i + 1) === '"') {
             cell += '"';
             i += 2;
             continue;
@@ -141,6 +145,33 @@
     return out;
   }
 
+  function rowsFromSupabase(list) {
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter(function (r) { return r && (r.brand || r.model); })
+      .map(function (r) {
+        var photos = Array.isArray(r.photos) ? r.photos.filter(Boolean) : [];
+        var primary = r.photo || photos[0] || "";
+        return {
+          id: r.id,
+          Photo: primary,
+          Photos: photos.length ? photos : (primary ? [primary] : []),
+          Brand: r.brand || "",
+          Model: r.model || "",
+          Year: r.year != null ? r.year : "",
+          Condition: r.condition || "",
+          Color: r.color || "",
+          Seats: r.seats != null ? r.seats : "",
+          Lifted: r.lifted ? "Yes" : "No",
+          StreetLegal: r.street_legal ? "Yes" : "No",
+          Price: r.price != null && Number(r.price) > 0 ? Number(r.price) : "",
+          Status: r.status || "Available",
+          Location: r.location || "Bacliff",
+          Notes: r.notes || ""
+        };
+      });
+  }
+
   function photoSrc(photo) {
     var p = String(photo || "").trim();
     if (!p) return "";
@@ -205,8 +236,10 @@
       if (condition && row.Condition !== condition) return false;
       if (seats && String(row.Seats) !== String(seats)) return false;
       if (location && row.Location !== location) return false;
-      var p = Number(row.Price);
-      if (p < min || p > max) return false;
+      if (price) {
+        var p = Number(row.Price);
+        if (!p || p < min || p > max) return false;
+      }
       return true;
     });
   }
@@ -218,26 +251,28 @@
     var status = row.Status || "Available";
     var statusClass = String(status).toLowerCase().replace(/\s+/g, "-");
     var condClass = String(row.Condition || "").toLowerCase();
+    var condBadge = row.Condition ? '<span class="inv-cond is-' + esc(condClass) + '">' + esc(row.Condition) + "</span>" : "";
     var badges = "";
     if (yes(row.Lifted)) badges += '<span class="inv-chip">Lifted</span>';
     if (yes(row.StreetLegal)) badges += '<span class="inv-chip">Street Legal</span>';
     var badgeRow = badges ? '<div class="inv-chips">' + badges + "</div>" : "";
     var holdClass = statusClass === "on-hold" ? " is-hold" : "";
+    var metaItems = [];
+    if (row.Color) metaItems.push("<li>" + esc(row.Color) + "</li>");
+    if (row.Seats) metaItems.push("<li>" + esc(row.Seats) + " seats</li>");
+    if (row.Location) metaItems.push("<li>" + esc(row.Location) + "</li>");
+    var yearHtml = row.Year ? ' <span class="inv-year">' + esc(row.Year) + "</span>" : "";
     return (
       '<article class="inv-card' + holdClass + '">' +
         '<div class="inv-photo">' +
           '<img loading="lazy" src="' + esc(photoSrc(row.Photo)) + '" alt="' + esc(title) + '">' +
           '<span class="inv-status is-' + esc(statusClass) + '">' + esc(status) + "</span>" +
-          '<span class="inv-cond is-' + esc(condClass) + '">' + esc(row.Condition) + "</span>" +
+          condBadge +
         "</div>" +
         '<div class="inv-body">' +
-          '<p class="eyebrow">' + esc(row.Brand) + "</p>" +
-          "<h3>" + esc(row.Model) + ' <span class="inv-year">' + esc(row.Year) + "</span></h3>" +
-          '<ul class="inv-meta">' +
-            "<li>" + esc(row.Color) + "</li>" +
-            "<li>" + esc(row.Seats) + " seats</li>" +
-            "<li>" + esc(row.Location) + "</li>" +
-          "</ul>" +
+          '<p class="eyebrow">' + esc(row.Brand || "Custom Build") + "</p>" +
+          "<h3>" + esc(row.Model) + yearHtml + "</h3>" +
+          '<ul class="inv-meta">' + metaItems.join("") + "</ul>" +
           badgeRow +
           '<p class="inv-price">' + money(row.Price) + "</p>" +
           '<div class="inv-actions">' +
@@ -279,6 +314,26 @@
     return /photo/i.test(slice.split(/\r?\n/, 1)[0] || "");
   }
 
+  function loadFromSupabase() {
+    var url = SUPA_CFG.url + "/rest/v1/inventory?visible=eq.true&order=sort_order.asc,created_at.desc";
+    return fetch(url, {
+      cache: "no-store",
+      credentials: "omit",
+      headers: {
+        apikey: SUPA_CFG.anonKey,
+        Authorization: "Bearer " + SUPA_CFG.anonKey,
+        Accept: "application/json"
+      }
+    }).then(function (res) {
+      if (!res.ok) throw new Error("supabase HTTP " + res.status);
+      return res.json();
+    }).then(function (data) {
+      var rows = rowsFromSupabase(data);
+      if (!rows.length) throw new Error("supabase had no visible cart rows");
+      return rows;
+    });
+  }
+
   function loadFromSheet() {
     var url = SHEET_CSV + (SHEET_CSV.indexOf("?") >= 0 ? "&" : "?") + "cb=" + Date.now();
     return fetch(url, { cache: "no-store", credentials: "omit" }).then(function (res) {
@@ -297,16 +352,21 @@
     setTimeout(render, 0);
   });
 
-  // Show the fallback immediately, then replace it if the Sheet loads.
+  // Show the fallback immediately, then replace with Supabase (or Sheet CSV fallback).
   applyData(FALLBACK, "fallback");
-  loadFromSheet().then(function (rows) {
-    applyData(rows, "sheet");
-  }).catch(function (err) {
-    console.warn("Inventory sheet unavailable, using built-in list.", err);
-    applyData(FALLBACK, "fallback");
+  loadFromSupabase().then(function (rows) {
+    applyData(rows, "supabase");
+  }).catch(function (supaErr) {
+    console.warn("Supabase inventory unavailable, falling back to Google Sheet.", supaErr);
+    loadFromSheet().then(function (rows) {
+      applyData(rows, "sheet");
+    }).catch(function (sheetErr) {
+      console.warn("Inventory sheet unavailable, using built-in list.", sheetErr);
+      applyData(FALLBACK, "fallback");
+    });
   });
 
-  // Exposed for tests and a later CSV hookup.
+  // Exposed for tests and diagnostics.
   window.GCT_parseCSV = parseCSV;
   window.GCT_rowsFromCSV = rowsFromCSV;
   window.GCT_SHEET_CSV = SHEET_CSV;

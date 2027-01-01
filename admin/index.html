@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dealer Admin Portal — Golf Carts of Texas</title>
+  <link rel="icon" href="../img/gcot-logo-footer.png?v=2">
+  <link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- LOGIN VIEW -->
+  <main id="loginView" class="login-shell">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="login-brand">
+        <picture><source type="image/avif" srcset="../img/opt/img-gcot-logo-footer-png-370.avif 370w" sizes="100vw"><source type="image/webp" srcset="../img/opt/img-gcot-logo-footer-png-370.webp 370w" sizes="100vw"><img src="../img/gcot-logo-footer.png?v=2" alt="Golf Carts of Texas" width="84" height="70" loading="lazy" decoding="async"></picture>
+        <div>
+          <p class="eyebrow">DEALER PORTAL</p>
+          <h1 id="loginTitle" class="chrome-heading">GOLF CARTS OF TEXAS</h1>
+        </div>
+      </div>
+      <p class="muted">Authorized team sign-in for inventory, leads, and reports. No password needed — we email a one-time sign-in link and 6-digit code.</p>
+
+      <form id="emailForm" class="stack" novalidate>
+        <label class="field">
+          <span>Your email address</span>
+          <input id="loginEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@gmail.com" required>
+        </label>
+        <button id="sendOtpBtn" type="submit" class="btn btn-red btn-lg btn-block">Send Sign-In Link &amp; Code</button>
+      </form>
+
+      <form id="otpForm" class="stack" hidden novalidate>
+        <div class="info-banner">
+          <strong>Check your email</strong>
+          <p id="otpHint">We sent a sign-in link and 6-digit code. Tap the link in your email or enter the code below.</p>
+        </div>
+        <label class="field">
+          <span>6-digit code</span>
+          <input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" required>
+        </label>
+        <button id="verifyOtpBtn" type="submit" class="btn btn-lime btn-lg btn-block">Verify Code &amp; Sign In</button>
+        <button id="backToEmailBtn" type="button" class="btn btn-ghost btn-block">Use a different email</button>
+      </form>
+
+      <div id="loginError" class="alert alert-error" hidden></div>
+      <p class="login-foot"><a href="../">← Back to golfcartsoftexas.com</a></p>
+    </section>
+  </main>
+
+  <!-- APP VIEW -->
+  <div id="appView" class="app-shell" hidden>
+    <header class="app-header">
+      <div class="wrap header-inner">
+        <div class="brand-row">
+          <picture><source type="image/avif" srcset="../img/opt/img-gcot-logo-footer-png-370.avif 370w" sizes="100vw"><source type="image/webp" srcset="../img/opt/img-gcot-logo-footer-png-370.webp 370w" sizes="100vw"><img src="../img/gcot-logo-footer.png?v=2" alt="Golf Carts of Texas" width="48" height="40" loading="lazy" decoding="async"></picture>
+          <div>
+            <div class="chrome-heading brand-title">GOLF CARTS OF TEXAS</div>
+            <div class="brand-sub">Dealer Admin · <span id="userEmailLabel"></span></div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a class="btn btn-ghost btn-sm" href="../current-inventory/" target="_blank" rel="noopener">Live Inventory ↗</a>
+          <button id="signOutBtn" type="button" class="btn btn-ghost btn-sm">Sign Out</button>
+        </div>
+      </div>
+      <nav class="tab-bar" aria-label="Admin sections">
+        <div class="wrap tab-bar-inner">
+          <button type="button" class="tab-btn is-active" data-tab="inventory">
+            <span>Inventory</span>
+            <span id="tabInvCount" class="pill">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="leads">
+            <span>Leads</span>
+            <span id="tabLeadBadge" class="pill pill-red">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="reports">
+            <span>Reports</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="wrap app-main">
+      <!-- INVENTORY TAB -->
+      <section id="tab-inventory" class="tab-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="chrome-heading">INVENTORY</h2>
+            <p class="muted" id="invSummaryText">Loading carts…</p>
+          </div>
+          <button id="addCartBtn" type="button" class="btn btn-lime">+ Add Cart</button>
+        </div>
+
+        <div class="toolbar">
+          <input id="invSearch" type="search" class="input" placeholder="Search brand, model, color, notes…">
+          <select id="invStatusFilter" class="input">
+            <option value="">All statuses</option>
+            <option value="Available">Available</option>
+            <option value="On Hold">On Hold</option>
+            <option value="Sold">Sold</option>
+            <option value="Hidden">Hidden from site</option>
+          </select>
+          <select id="invLocFilter" class="input">
+            <option value="">All shops</option>
+            <option value="Bacliff">Bacliff</option>
+            <option value="Galveston">Galveston</option>
+          </select>
+        </div>
+
+        <div id="invList" class="card-grid"></div>
+        <div id="invEmpty" class="empty-state" hidden>No carts match those filters.</div>
+      </section>
+
+      <!-- LEADS TAB -->
+      <section id="tab-leads" class="tab-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2 class="chrome-heading">CUSTOMER LEADS</h2>
+            <p class="muted" id="leadsSummaryText">Loading leads…</p>
+          </div>
+          <button id="addLeadBtn" type="button" class="btn btn-lime">+ Add Lead</button>
+        </div>
+
+        <div class="filter-pills" id="leadStatusPills">
+          <button type="button" class="filter-pill is-active" data-status="">All</button>
+          <button type="button" class="filter-pill" data-status="New">New</button>
+          <button type="button" class="filter-pill" data-status="Contacted">Contacted</button>
+          <button type="button" class="filter-pill" data-status="Quoted">Quoted</button>
+          <button type="button" class="filter-pill" data-status="Sold">Sold</button>
+          <button type="button" class="filter-pill" data-status="Lost">Lost</button>
+          <button type="button" class="filter-pill pill-overdue" data-status="OVERDUE">Overdue Follow-Ups</button>
+        </div>
+
+        <div class="toolbar">
+          <input id="leadSearch" type="search" class="input" placeholder="Search name, phone, email, cart, notes…">
+        </div>
+
+        <div id="leadsList" class="lead-stack"></div>
+        <div id="leadsEmpty" class="empty-state" hidden>No leads match that filter.</div>
+      </section>
+
+      <!-- REPORTS TAB -->
+      <section id="tab-reports" class="tab-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2 class="chrome-heading">REPORTS &amp; SNAPSHOT</h2>
+            <p class="muted">Live counts from your inventory and customer leads.</p>
+          </div>
+          <button id="refreshAllBtn" type="button" class="btn btn-ghost btn-sm">Refresh Data</button>
+        </div>
+
+        <div class="kpi-grid" id="reportKpis"></div>
+
+        <div class="report-grid">
+          <section class="report-card">
+            <h3>Leads by Status</h3>
+            <div id="repByStatus" class="bar-list"></div>
+          </section>
+          <section class="report-card">
+            <h3>Leads by Source</h3>
+            <div id="repBySource" class="bar-list"></div>
+          </section>
+          <section class="report-card">
+            <h3>Leads by Month</h3>
+            <div id="repByMonth" class="bar-list"></div>
+          </section>
+          <section class="report-card">
+            <h3>Needs Follow-Up Today &amp; Overdue</h3>
+            <div id="repFollowUps" class="followup-list"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- CART ADD/EDIT MODAL -->
+  <div id="cartModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+    <div class="modal-backdrop" data-close="cartModal"></div>
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="cartModalTitle" class="chrome-heading">ADD CART</h3>
+        <button type="button" class="icon-btn" data-close="cartModal" aria-label="Close">✕</button>
+      </div>
+      <form id="cartForm" class="modal-body stack">
+        <input type="hidden" id="cartId">
+
+        <div class="photo-uploader">
+          <div class="photo-uploader-head">
+            <label class="btn btn-ghost btn-sm photo-pick-btn">
+              <span>📷 Upload Photos (Camera Roll)</span>
+              <input id="cartPhotoInput" type="file" accept="image/*" multiple hidden>
+            </label>
+            <span id="photoUploadStatus" class="muted small">Photos resize automatically for fast upload.</span>
+          </div>
+          <div id="cartPhotoGrid" class="photo-thumbs"></div>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Brand</span>
+            <input id="cartBrand" type="text" list="brandSuggestions" placeholder="e.g. Club Car, Tomberlin">
+            <datalist id="brandSuggestions">
+              <option value="Tomberlin"></option>
+              <option value="Star EV"></option>
+              <option value="NIU EV"></option>
+              <option value="Solana"></option>
+              <option value="Bintelli"></option>
+              <option value="ActivEV"></option>
+              <option value="Aries EV"></option>
+              <option value="Venom EV"></option>
+              <option value="Club Car"></option>
+              <option value="E-Z-GO"></option>
+              <option value="Yamaha"></option>
+            </datalist>
+          </label>
+          <label class="field">
+            <span>Model *</span>
+            <input id="cartModel" type="text" required placeholder="e.g. Tempo, Beachcomber, Jeep Build">
+          </label>
+          <label class="field">
+            <span>Year</span>
+            <input id="cartYear" type="number" min="1980" max="2035" inputmode="numeric" placeholder="Optional">
+          </label>
+          <label class="field">
+            <span>Condition</span>
+            <select id="cartCondition">
+              <option value="">Not specified</option>
+              <option value="New">New</option>
+              <option value="Used">Used</option>
+              <option value="Custom">Custom</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Color</span>
+            <input id="cartColor" type="text" placeholder="e.g. Teal, Matte Black">
+          </label>
+          <label class="field">
+            <span>Seats</span>
+            <input id="cartSeats" type="number" min="1" max="12" inputmode="numeric" placeholder="e.g. 4">
+          </label>
+          <label class="field">
+            <span>Price (USD)</span>
+            <input id="cartPrice" type="number" min="0" step="1" inputmode="decimal" placeholder="Blank = Call for pricing">
+          </label>
+          <label class="field">
+            <span>Status</span>
+            <select id="cartStatus">
+              <option value="Available">Available</option>
+              <option value="On Hold">On Hold</option>
+              <option value="Sold">Sold</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Shop Location</span>
+            <select id="cartLocation">
+              <option value="Bacliff">Bacliff</option>
+              <option value="Galveston">Galveston</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="check-row">
+          <label class="check"><input id="cartLifted" type="checkbox"> <span>Lifted</span></label>
+          <label class="check"><input id="cartStreetLegal" type="checkbox"> <span>Street Legal</span></label>
+          <label class="check"><input id="cartVisible" type="checkbox" checked> <span>Show on website</span></label>
+        </div>
+
+        <label class="field">
+          <span>Internal / Cart Notes</span>
+          <textarea id="cartNotes" rows="3" placeholder="Battery type, engine, warranty, custom work…"></textarea>
+        </label>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close="cartModal">Cancel</button>
+          <button id="saveCartBtn" type="submit" class="btn btn-lime">Save Cart</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD MANUAL LEAD MODAL -->
+  <div id="leadModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="leadModalTitle">
+    <div class="modal-backdrop" data-close="leadModal"></div>
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="leadModalTitle" class="chrome-heading">ADD LEAD</h3>
+        <button type="button" class="icon-btn" data-close="leadModal" aria-label="Close">✕</button>
+      </div>
+      <form id="newLeadForm" class="modal-body stack">
+        <div class="form-grid">
+          <label class="field"><span>Customer Name *</span><input id="nlName" type="text" required></label>
+          <label class="field"><span>Phone</span><input id="nlPhone" type="tel" placeholder="281-555-0100"></label>
+          <label class="field"><span>Email</span><input id="nlEmail" type="email"></label>
+          <label class="field"><span>Source</span>
+            <select id="nlSource">
+              <option value="Phone Call">Phone Call</option>
+              <option value="Walk-In">Walk-In</option>
+              <option value="Facebook">Facebook</option>
+              <option value="Website Quote">Website Quote</option>
+              <option value="Referral">Referral</option>
+            </select>
+          </label>
+          <label class="field"><span>Shop</span>
+            <select id="nlShop">
+              <option value="Bacliff">Bacliff</option>
+              <option value="Galveston">Galveston</option>
+            </select>
+          </label>
+          <label class="field"><span>Cart of Interest</span><input id="nlCart" type="text" placeholder="e.g. 4-seater lifted"></label>
+          <label class="field"><span>Assigned To</span><input id="nlAssigned" type="text" placeholder="Dave, Spike…"></label>
+          <label class="field"><span>Next Follow-Up</span><input id="nlFollowUp" type="date"></label>
+        </div>
+        <label class="field"><span>What They Want / Notes</span><textarea id="nlNotes" rows="3"></textarea></label>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close="leadModal">Cancel</button>
+          <button id="saveNewLeadBtn" type="submit" class="btn btn-lime">Add Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <datalist id="assigneeSuggestions">
+    <option value="Dave"></option>
+    <option value="Spike"></option>
+    <option value="Bacliff Shop"></option>
+    <option value="Galveston Shop"></option>
+  </datalist>
+
+  <script src="../supabase-config.js"></script>
+  <script src="admin.js?v=1"></script>
+</body>
+</html>
