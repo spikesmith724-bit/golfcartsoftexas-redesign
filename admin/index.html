@@ -28,19 +28,19 @@
           <span>Your email address</span>
           <input id="loginEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@gmail.com" required>
         </label>
-        <button id="sendOtpBtn" type="submit" class="btn btn-red btn-lg btn-block">Send Sign-In Link &amp; Code</button>
+        <button id="sendOtpBtn" type="submit" class="btn btn-red btn-lg btn-block">Email Me a Sign-In Link</button>
       </form>
 
       <form id="otpForm" class="stack" hidden novalidate>
         <div class="info-banner">
           <strong>Check your email</strong>
-          <p id="otpHint">We sent a sign-in link and 6-digit code. Tap the link in your email or enter the code below.</p>
+          <p id="otpHint">We sent you a sign-in link. Open the email on this same phone or computer and tap the link to sign in.</p>
         </div>
-        <label class="field">
+        <label class="field" hidden>
           <span>6-digit code</span>
-          <input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" required>
+          <input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required>
         </label>
-        <button id="verifyOtpBtn" type="submit" class="btn btn-lime btn-lg btn-block">Verify Code &amp; Sign In</button>
+        <button id="verifyOtpBtn" type="submit" class="btn btn-lime btn-lg btn-block" hidden>Verify Code &amp; Sign In</button>
         <button id="backToEmailBtn" type="button" class="btn btn-ghost btn-block">Use a different email</button>
       </form>
 

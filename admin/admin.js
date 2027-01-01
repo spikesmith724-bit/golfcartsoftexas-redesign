@@ -607,10 +607,9 @@
         throw new Error(j.msg || j.error_description || ("Could not send email (HTTP " + res.status + ")"));
       }
       state.pendingEmail = email;
-      $("otpHint").textContent = "Sent to " + email + ". Tap the sign-in link in your email or enter the 6-digit code below.";
+      $("otpHint").textContent = "Sent to " + email + ". Open that email on this same device and tap the sign-in link. It can take a minute, and check spam if you don't see it.";
       $("emailForm").hidden = true;
       $("otpForm").hidden = false;
-      $("otpCode").focus();
     } catch (err) {
       showLoginError(err.message);
     } finally {
