@@ -172,6 +172,21 @@
       showLoginError("This email is not on the Golf Carts of Texas admin list. Contact Spike if you need access.");
       return;
     }
+    try {
+      var me = await api("/auth/v1/user");
+      if (me) { state.session.user = me; saveSession(state.session); }
+      if (me && me.user_metadata && me.user_metadata.must_change_password) {
+        $("emailForm").hidden = true;
+        $("otpForm").hidden = true;
+        $("changePwForm").hidden = false;
+        $("loginView").hidden = false;
+        $("appView").hidden = true;
+        $("newPassword").focus();
+        return;
+      }
+    } catch (e) {}
+    $("changePwForm").hidden = true;
+    $("emailForm").hidden = false;
     var email = (state.session.user && state.session.user.email) || "";
     $("userEmailLabel").textContent = email;
     $("loginView").hidden = true;
@@ -685,6 +700,32 @@
     } finally {
       btn.disabled = false;
       btn.textContent = "Verify Code & Sign In";
+    }
+  });
+
+  $("changePwForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    showLoginError("");
+    var a = $("newPassword").value || "", b = $("newPassword2").value || "";
+    if (a.length < 8) return showLoginError("Use at least 8 characters.");
+    if (a !== b) return showLoginError("The two passwords don't match.");
+    var btn = $("changePwBtn");
+    btn.disabled = true;
+    btn.textContent = "Saving…";
+    try {
+      await api("/auth/v1/user", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: a, data: { must_change_password: false } })
+      });
+      $("newPassword").value = ""; $("newPassword2").value = "";
+      toast("Password saved.");
+      await enterApp();
+    } catch (err) {
+      showLoginError(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Save Password & Continue";
     }
   });
 

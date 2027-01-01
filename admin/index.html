@@ -49,6 +49,22 @@
         <button id="backToEmailBtn" type="button" class="btn btn-ghost btn-block">Use a different email</button>
       </form>
 
+      <form id="changePwForm" class="stack" hidden novalidate>
+        <div class="info-banner">
+          <strong>Set your own password</strong>
+          <p>This is your first sign-in. Pick a new password only you know (at least 8 characters).</p>
+        </div>
+        <label class="field">
+          <span>New password</span>
+          <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+        </label>
+        <label class="field">
+          <span>Type it again</span>
+          <input id="newPassword2" type="password" autocomplete="new-password" minlength="8" required>
+        </label>
+        <button id="changePwBtn" type="submit" class="btn btn-lime btn-lg btn-block">Save Password &amp; Continue</button>
+      </form>
+
       <div id="loginError" class="alert alert-error" hidden></div>
       <p class="login-foot"><a href="../">← Back to golfcartsoftexas.com</a></p>
     </section>
