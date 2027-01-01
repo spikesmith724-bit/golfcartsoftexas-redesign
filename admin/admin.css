@@ -302,3 +302,5 @@ input:focus,select:focus,textarea:focus{border-color:var(--lime);box-shadow:0 0 
 .sales-empty-title{font-family:'Exo 2',sans-serif;font-weight:900;font-style:italic;text-transform:uppercase;color:#fff;font-size:1.05rem;margin-bottom:6px}
 .sales-empty p{margin:0}
 .traffic-error{padding:14px 16px;border:1px dashed var(--border-strong);border-radius:12px;color:var(--muted)}
+
+.toast{border-radius:14px}

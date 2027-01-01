@@ -29,7 +29,7 @@
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.hidden = true; }, 3200);
+    toastTimer = setTimeout(function () { el.hidden = true; }, String(msg).length > 80 ? 6500 : 3200);
   }
 
   function esc(s) {
@@ -87,34 +87,93 @@
     } catch (e) { return null; }
   }
 
-  async function refreshSessionIfNeeded() {
-    if (!state.session || !state.session.refresh_token) return state.session;
+  var sessionRefreshPromise = null;
+  var sessionExpired = false;
+
+  function expireSession() {
+    sessionExpired = true;
+    saveSession(null);
+    showLoginView();
+    showLoginError("Your session expired. Please sign in again.");
+    toast("Your session expired. Please sign in again.");
+  }
+
+  function newerStoredSession() {
+    var stored = loadSession();
+    if (state.session && stored && stored.access_token && stored.user && state.session.user &&
+        stored.user.id === state.session.user.id &&
+        stored.refresh_token !== state.session.refresh_token &&
+        Number(stored.expires_at || 0) >= Number(state.session.expires_at || 0) &&
+        Number(stored.expires_at || 0) > Math.floor(Date.now() / 1000)) {
+      return stored;
+    }
+    return null;
+  }
+
+  function refreshSessionIfNeeded(force) {
+    if (sessionRefreshPromise) return sessionRefreshPromise;
+    if (!state.session) return Promise.resolve(null);
+
     var now = Math.floor(Date.now() / 1000);
-    if (state.session.expires_at && state.session.expires_at - now > 300) {
-      return state.session;
+    var expiresAt = Number(state.session.expires_at || 0);
+    if (!force && expiresAt && expiresAt - now > 300) return Promise.resolve(state.session);
+
+    // Reuse a session renewed by another admin tab.
+    var newer = newerStoredSession();
+    if (newer) {
+      state.session = newer;
+      return Promise.resolve(newer);
     }
-    var res = await fetch(CFG.url + "/auth/v1/token?grant_type=refresh_token", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", apikey: CFG.anonKey },
-      body: JSON.stringify({ refresh_token: state.session.refresh_token })
-    });
-    if (!res.ok) {
-      saveSession(null);
-      return null;
+    if (!state.session.refresh_token) {
+      if (force || (expiresAt && expiresAt <= now)) {
+        expireSession();
+        return Promise.reject(new Error("Your session expired. Please sign in again."));
+      }
+      return Promise.resolve(state.session);
     }
-    var data = await res.json();
-    var sess = {
-      access_token: data.access_token,
-      refresh_token: data.refresh_token,
-      expires_at: Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600),
-      user: data.user || state.session.user
-    };
-    saveSession(sess);
-    return sess;
+
+    var original = state.session;
+    sessionRefreshPromise = (async function () {
+      var res = await fetch(CFG.url + "/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: CFG.anonKey },
+        body: JSON.stringify({ refresh_token: original.refresh_token })
+      });
+      if (state.session !== original) return state.session;
+      if (!res.ok) {
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+          var latest = newerStoredSession();
+          if (latest) {
+            state.session = latest;
+            return latest;
+          }
+          expireSession();
+          throw new Error("Your session expired. Please sign in again.");
+        }
+        throw new Error("Could not renew your session (HTTP " + res.status + "). Please try again.");
+      }
+      var data = await res.json();
+      if (state.session !== original) return state.session;
+      if (!data || !data.access_token || !data.refresh_token) {
+        throw new Error("Could not renew your session. Please try again.");
+      }
+      var sess = {
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        expires_at: Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600),
+        user: data.user || original.user
+      };
+      saveSession(sess);
+      return sess;
+    })().finally(function () { sessionRefreshPromise = null; });
+    return sessionRefreshPromise;
   }
 
   async function authHeaders(extra) {
     await refreshSessionIfNeeded();
+    if (!state.session || !state.session.access_token) {
+      throw new Error("Your session expired. Please sign in again.");
+    }
     var h = {
       apikey: CFG.anonKey,
       Authorization: "Bearer " + (state.session ? state.session.access_token : CFG.anonKey)
@@ -127,12 +186,38 @@
 
   async function api(path, opts) {
     opts = opts || {};
-    var headers = await authHeaders(opts.headers || {});
-    var res = await fetch(CFG.url + path, {
-      method: opts.method || "GET",
-      headers: headers,
-      body: opts.body
-    });
+    // Anonymous requests succeed for some tables but return empty or partial
+    // data. Never use them to populate the admin page.
+    await refreshSessionIfNeeded();
+    function requireSession() {
+      if (!state.session || !state.session.access_token) {
+        throw new Error("Your session expired. Please sign in again.");
+      }
+    }
+    requireSession();
+    var sentToken = state.session.access_token;
+    function send() {
+      requireSession();
+      var headers = { apikey: CFG.anonKey, Authorization: "Bearer " + state.session.access_token };
+      if (opts.headers) Object.assign(headers, opts.headers);
+      return fetch(CFG.url + path, {
+        method: opts.method || "GET",
+        headers: headers,
+        body: opts.body
+      });
+    }
+    var res = await send();
+    var isRead = !opts.method || opts.method === "GET" ||
+      path === "/rest/v1/rpc/is_admin" || path === "/rest/v1/rpc/admin_traffic_report";
+    if (res.status === 401 && isRead) {
+      requireSession();
+      if (state.session.access_token === sentToken) await refreshSessionIfNeeded(true);
+      res = await send();
+      if (res.status === 401) {
+        expireSession();
+        throw new Error("Your session expired. Please sign in again.");
+      }
+    }
     var text = await res.text();
     var json = null;
     try { json = text ? JSON.parse(text) : null; } catch (e) {}
@@ -165,6 +250,7 @@
   }
 
   async function enterApp() {
+    sessionExpired = false;
     showLoginError("");
     var isAdmin = false;
     try { isAdmin = await checkIsAdmin(); } catch (e) { isAdmin = false; }
@@ -219,22 +305,137 @@
   }
 
   /* ---- Data Loading ---- */
-  async function loadAllData() {
+  function errorText(err) {
+    return err && err.message ? err.message : String(err);
+  }
+
+  function reportError(message, errors) {
+    if (Array.isArray(errors)) errors.push(message);
+    else if (!sessionExpired) toast(message);
+  }
+
+  function safeRender(label, ids, fn, errors) {
+    var snapshots = [];
     try {
-      var results = await Promise.all([
-        api("/rest/v1/inventory?select=*&order=sort_order.asc,created_at.desc"),
-        api("/rest/v1/leads?select=*&order=created_at.desc")
-      ]);
-      state.carts = Array.isArray(results[0]) ? results[0] : [];
-      state.leads = Array.isArray(results[1]) ? results[1] : [];
-      renderInventory();
-      renderLeads();
-      renderReports();
-      updateTabBadges();
-      loadTraffic();
+      ids.forEach(function (id) {
+        var el = $(id);
+        if (el) snapshots.push({
+          el: el,
+          nodes: Array.prototype.slice.call(el.childNodes),
+          hidden: el.hidden,
+          className: el.className
+        });
+      });
+      fn();
+      return true;
     } catch (err) {
-      toast("Failed to load data: " + err.message);
+      snapshots.forEach(function (snap) {
+        try {
+          while (snap.el.firstChild) snap.el.removeChild(snap.el.firstChild);
+          snap.nodes.forEach(function (n) { snap.el.appendChild(n); });
+          snap.el.hidden = snap.hidden;
+          snap.el.className = snap.className;
+        } catch (restoreErr) { console.error(restoreErr); }
+      });
+      console.error("Could not display " + label + ":", err);
+      reportError("Could not display " + label + ". Previous content was kept.", errors);
+      return false;
     }
+  }
+
+  var activeLoad = null;
+  var queuedLoad = null;
+
+  function loadAllData() {
+    if (activeLoad) {
+      // A save can request fresh data while an earlier load is running.
+      if (!queuedLoad) {
+        queuedLoad = activeLoad.catch(function () {}).then(function () {
+          queuedLoad = null;
+          return loadAllData();
+        });
+      }
+      return queuedLoad;
+    }
+    activeLoad = performLoadAllData().finally(function () { activeLoad = null; });
+    return activeLoad;
+  }
+
+  async function performLoadAllData() {
+    var errors = [];
+    var btn = $("refreshAllBtn");
+    if (btn) btn.setAttribute("aria-busy", "true");
+
+    async function loadMainData() {
+      try {
+        var results = await Promise.all([
+          api("/rest/v1/inventory?select=*&order=sort_order.asc,created_at.desc"),
+          api("/rest/v1/leads?select=*&order=created_at.desc"),
+          checkIsAdmin()
+        ]);
+        if (!state.session) throw new Error("Your session expired. Please sign in again.");
+        if (results[2] !== true) throw new Error("Admin access could not be verified.");
+        if (!Array.isArray(results[0]) || !Array.isArray(results[1])) {
+          throw new Error("The server returned an unexpected response.");
+        }
+        state.carts = results[0];
+        state.leads = results[1];
+
+        try {
+          safeRender("inventory", ["invSummaryText", "invList", "invEmpty"], renderInventory, errors);
+        } catch (err) { console.error(err); }
+        try {
+          var leadIds = ["leadsSummaryText", "leadsList", "leadsEmpty", "leadStatusPills"];
+          Array.prototype.forEach.call(document.querySelectorAll("#leadStatusPills .filter-pill"), function (pill, i) {
+            if (!pill.id) pill.id = "leadStatusPill-" + i;
+            leadIds.push(pill.id);
+          });
+          safeRender("leads", leadIds, renderLeads, errors);
+        } catch (err) {
+          console.error(err);
+          errors.push("Could not display leads.");
+        }
+        try {
+          renderReports(errors);
+        } catch (err) {
+          console.error(err);
+          errors.push("Could not display reports.");
+        }
+        try {
+          safeRender("tab counts", ["tabInvCount", "tabLeadBadge"], updateTabBadges, errors);
+        } catch (err) { console.error(err); }
+      } catch (err) {
+        errors.push("Failed to load data: " + errorText(err) + " Previous data is still shown.");
+      }
+    }
+
+    try {
+      await Promise.all([loadMainData(), loadTraffic(errors)]);
+    } catch (err) {
+      console.error(err);
+      errors.push("Refresh failed: " + errorText(err));
+    } finally {
+      if (btn) btn.removeAttribute("aria-busy");
+    }
+    if (errors.length) {
+      var unique = errors.filter(function (m, i) { return errors.indexOf(m) === i; });
+      toast(sessionExpired ? "Your session expired. Please sign in again." : unique.join(" "));
+    }
+  }
+
+  async function notifyIfUpdated() {
+    try {
+      var current = document.querySelector('script[src*="admin.js"]');
+      if (!current) return;
+      var res = await fetch(window.location.pathname, { cache: "no-store" });
+      if (!res.ok) return;
+      var doc = new DOMParser().parseFromString(await res.text(), "text/html");
+      var latest = doc.querySelector('script[src*="admin.js"]');
+      if (latest && new URL(latest.getAttribute("src"), res.url).href !== current.src) {
+        var el = $("toast");
+        if (el && el.hidden) toast("A new version of the admin page is available. Reload the page to update it.");
+      }
+    } catch (e) { /* Checking for updates does not affect loaded data. */ }
   }
 
   function isLeadOverdue(lead) {
@@ -533,7 +734,8 @@
     }).join("");
   }
 
-  function renderReports() {
+  function renderReports(errors) {
+    safeRender("report totals", ["reportKpis"], function () {
     var avail = state.carts.filter(function (c) { return c.visible && c.status === "Available"; }).length;
     var hold = state.carts.filter(function (c) { return c.status === "On Hold"; }).length;
     var sold = state.carts.filter(function (c) { return c.status === "Sold"; }).length;
@@ -553,6 +755,8 @@
     '<div class="kpi-card"><div class="kpi-label">Carts On Hold</div><div class="kpi-val">' + hold + '</div></div>' +
     '<div class="kpi-card"><div class="kpi-label">Hidden Carts</div><div class="kpi-val">' + hidden + '</div></div>';
 
+    }, errors);
+    safeRender("leads by status", ["repByStatus"], function () {
     var byStatus = {};
     ["New", "Contacted", "Quoted", "Sold", "Lost"].forEach(function (s) { byStatus[s] = 0; });
     var bySource = {};
@@ -566,9 +770,43 @@
     });
 
     renderBarList($("repByStatus"), Object.keys(byStatus).map(function (k) { return [k, byStatus[k]]; }));
+
+    }, errors);
+    safeRender("leads by source", ["repBySource"], function () {
+    var byStatus = {};
+    ["New", "Contacted", "Quoted", "Sold", "Lost"].forEach(function (s) { byStatus[s] = 0; });
+    var bySource = {};
+    var byMonth = {};
+    state.leads.forEach(function (l) {
+      byStatus[l.status] = (byStatus[l.status] || 0) + 1;
+      var src = l.source || "Website";
+      bySource[src] = (bySource[src] || 0) + 1;
+      var ym = (l.created_at || "").slice(0, 7) || "Unknown";
+      byMonth[ym] = (byMonth[ym] || 0) + 1;
+    });
+
     renderBarList($("repBySource"), Object.keys(bySource).sort(function (a, b) { return bySource[b] - bySource[a]; }).map(function (k) { return [k, bySource[k]]; }));
+
+    }, errors);
+    safeRender("leads by month", ["repByMonth"], function () {
+    var byStatus = {};
+    ["New", "Contacted", "Quoted", "Sold", "Lost"].forEach(function (s) { byStatus[s] = 0; });
+    var bySource = {};
+    var byMonth = {};
+    state.leads.forEach(function (l) {
+      byStatus[l.status] = (byStatus[l.status] || 0) + 1;
+      var src = l.source || "Website";
+      bySource[src] = (bySource[src] || 0) + 1;
+      var ym = (l.created_at || "").slice(0, 7) || "Unknown";
+      byMonth[ym] = (byMonth[ym] || 0) + 1;
+    });
+
     renderBarList($("repByMonth"), Object.keys(byMonth).sort().reverse().map(function (k) { return [k, byMonth[k]]; }));
 
+    }, errors);
+    safeRender("follow-ups", ["repFollowUps"], function () {
+    var dueToday = state.leads.filter(isLeadDueToday);
+    var overdue = state.leads.filter(isLeadOverdue);
     var followList = overdue.concat(dueToday);
     var fuEl = $("repFollowUps");
     if (!followList.length) {
@@ -588,6 +826,7 @@
         );
       }).join("");
     }
+    }, errors);
   }
 
 
@@ -727,11 +966,11 @@
     }).join("") + '</div>';
   }
 
-  function renderTraffic() {
-    var t = trafficData;
-    if (!t) return;
-    var r = t.ranges || {};
+  function renderTraffic(errors) {
+    var t = trafficData || {};
+    var r = isRecord(t.ranges) ? t.ranges : {};
     var periods = [["today", "Today"], ["d7", "Last 7 Days"], ["d30", "Last 30 Days"], ["all", "All Time"]];
+    safeRender("traffic totals", ["trafficPeriods"], function () {
     $("trafficPeriods").innerHTML = periods.map(function (p) {
       var x = r[p[0]] || { views: 0, visitors: 0 };
       return '<div class="period-card' + (p[0] === "today" ? ' is-today' : '') + '">' +
@@ -740,13 +979,19 @@
         '<div class="period-visitors"><strong>' + Number(x.visitors || 0).toLocaleString("en-US") + '</strong> unique visitor' + (Number(x.visitors) === 1 ? '' : 's') + '</div>' +
         '</div>';
     }).join("");
+    }, errors);
+    safeRender("traffic note", ["trafficNote"], function () {
     if (t.since) {
       $("trafficNote").textContent = "How many people visit golfcartsoftexas.com and which pages they look at. Counting since " + fmtDateTime(t.since) + ".";
     } else {
       $("trafficNote").textContent = "How many people visit golfcartsoftexas.com and which pages they look at. No visits recorded yet.";
     }
+    }, errors);
+    safeRender("daily views", ["trafficDaily"], function () {
     renderDaily($("trafficDaily"), t.daily || []);
 
+    }, errors);
+    safeRender("top pages", ["trafficPages"], function () {
     // Merge paths that differ only by trailing slash.
     var merged = {};
     (t.pages || []).forEach(function (p) {
@@ -759,6 +1004,8 @@
       return { label: pageName(k), sub: k, count: merged[k].views };
     }));
 
+    }, errors);
+    safeRender("traffic sources", ["trafficRefs"], function () {
     var refs = {};
     (t.referrers || []).forEach(function (x) {
       var n = sourceName(x.source);
@@ -767,13 +1014,22 @@
     renderBarListSub($("trafficRefs"), Object.keys(refs).sort(function (a, b) { return refs[b] - refs[a]; }).map(function (k) {
       return { label: k, count: refs[k] };
     }));
+    }, errors);
+    safeRender("devices", ["trafficDevices"], function () {
     renderDevices($("trafficDevices"), t.devices);
-    renderMerch();
+    }, errors);
+    try {
+      renderMerch(errors);
+    } catch (err) {
+      console.error(err);
+      reportError("Could not display merch interest.", errors);
+    }
   }
 
-  function renderMerch() {
-    var t = trafficData;
-    if (!t) return;
+  function renderMerch(errors) {
+    var t = trafficData || {};
+    safeRender("merch totals", ["merchKpis"], function () {
+    var t = trafficData || {};
     var mp = t.merch_page || {};
     var buys = ((t.merch_buy || {})[merchRange]) || [];
     var views = ((t.merch_item_views || {})[merchRange]) || [];
@@ -786,6 +1042,13 @@
       return '<div class="kpi-card"><div class="kpi-label">' + esc(k.label) + '</div><div class="kpi-val">' + k.val.toLocaleString("en-US") + '</div></div>';
     }).join("");
 
+    }, errors);
+    safeRender("merch buy clicks", ["merchBuy"], function () {
+    var t = trafficData || {};
+    var mp = t.merch_page || {};
+    var buys = ((t.merch_buy || {})[merchRange]) || [];
+    var views = ((t.merch_item_views || {})[merchRange]) || [];
+    var buyTotal = buys.reduce(function (a, b) { return a + (Number(b.clicks) || 0); }, 0);
     // Group Buy Now clicks by product, list colors underneath.
     var byProduct = {};
     buys.forEach(function (b) {
@@ -799,23 +1062,54 @@
       var sub = Object.keys(v).sort(function (a, b) { return v[b] - v[a]; }).map(function (c) { return c + " " + v[c]; }).join(" · ");
       return { label: k, sub: sub, count: byProduct[k].clicks };
     }));
+    }, errors);
+    safeRender("merch item views", ["merchViews"], function () {
+      var views = ((t.merch_item_views || {})[merchRange]) || [];
     renderBarListSub($("merchViews"), views.slice(0, 12).map(function (x) {
       return { label: x.product || "Unknown", count: Number(x.views) || 0 };
     }));
+    }, errors);
   }
 
-  async function loadTraffic() {
+  function isRecord(value) {
+    return !!value && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function normalizeTraffic(data) {
+    if (Array.isArray(data) && data.length === 0) data = {};
+    if (!isRecord(data)) throw new Error("The server returned an unexpected traffic response.");
+    var t = Object.assign({}, data);
+    ["daily", "pages", "referrers", "devices"].forEach(function (k) {
+      if (t[k] == null) t[k] = [];
+    });
+    ["ranges", "merch_page", "merch_buy", "merch_item_views"].forEach(function (k) {
+      if (t[k] == null) t[k] = {};
+    });
+    return t;
+  }
+
+  var trafficSequence = 0;
+
+  async function loadTraffic(errors) {
+    var sequence = ++trafficSequence;
     try {
       var data = await api("/rest/v1/rpc/admin_traffic_report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: "{}"
       });
-      trafficData = data;
-      renderTraffic();
+      if (sequence !== trafficSequence) return;
+      if (!state.session) throw new Error("Your session expired. Please sign in again.");
+      trafficData = normalizeTraffic(data);
+      try {
+        renderTraffic(errors);
+      } catch (err) {
+        console.error(err);
+        reportError("Could not display website traffic.", errors);
+      }
     } catch (err) {
-      var body = $("trafficBody");
-      if (body && !trafficData) body.insertAdjacentHTML("afterbegin", '<p class="traffic-error">Website traffic could not be loaded: ' + esc(err.message) + '</p>');
+      console.error("Website traffic could not be loaded:", err);
+      reportError("Website traffic could not be loaded: " + errorText(err), errors);
     }
   }
 
@@ -973,7 +1267,15 @@
     toast("Signed out.");
   });
 
-  $("refreshAllBtn").addEventListener("click", loadAllData);
+  $("refreshAllBtn").addEventListener("click", async function () {
+    try {
+      await (activeLoad || loadAllData());
+      await notifyIfUpdated();
+    } catch (err) {
+      console.error(err);
+      toast("Refresh failed. Previous data is still shown.");
+    }
+  });
   if ($("merchRange")) {
     $("merchRange").addEventListener("click", function (e) {
       var b = e.target.closest(".seg-btn");
@@ -1232,6 +1534,7 @@
 
   /* ---- Boot ---- */
   (async function init() {
+    try {
     var fromHash = await handleHashCallback();
     if (!fromHash) {
       state.session = loadSession();
@@ -1244,6 +1547,15 @@
       await enterApp();
     } else {
       showLoginView();
+    }
+    } catch (err) {
+      console.error(err);
+      if ($("appView").hidden) {
+        showLoginView();
+        if (!sessionExpired) showLoginError("Could not load the admin page: " + errorText(err));
+      } else {
+        toast("Failed to load data: " + errorText(err));
+      }
     }
   })();
 })();
