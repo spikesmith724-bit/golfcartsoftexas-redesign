@@ -587,8 +587,44 @@
     btn.addEventListener("click", function () { switchTab(btn.getAttribute("data-tab")); });
   });
 
-  // Login: Send OTP / Magic Link
+  // Login: email + password
   $("emailForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    showLoginError("");
+    var email = ($("loginEmail").value || "").trim().toLowerCase();
+    var pw = $("loginPassword").value || "";
+    if (!email || !pw) return showLoginError("Enter your email and password.");
+    var btn = $("passwordBtn");
+    btn.disabled = true;
+    btn.textContent = "Signing in…";
+    try {
+      var res = await fetch(CFG.url + "/auth/v1/token?grant_type=password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: CFG.anonKey },
+        body: JSON.stringify({ email: email, password: pw })
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok || !data.access_token) {
+        throw new Error(res.status === 400 ? "Wrong email or password." : (data.msg || data.error_description || "Could not sign in."));
+      }
+      saveSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        expires_at: Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600),
+        user: data.user
+      });
+      $("loginPassword").value = "";
+      await enterApp();
+    } catch (err) {
+      showLoginError(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Sign In";
+    }
+  });
+
+  // Login: backup magic link
+  $("sendOtpBtn").addEventListener("click", async function (e) {
     e.preventDefault();
     showLoginError("");
     var email = ($("loginEmail").value || "").trim().toLowerCase();
@@ -600,7 +636,7 @@
       var res = await fetch(CFG.url + "/auth/v1/otp?redirect_to=" + encodeURIComponent(REDIRECT_URL), {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: CFG.anonKey },
-        body: JSON.stringify({ email: email, create_user: true })
+        body: JSON.stringify({ email: email, create_user: false })
       });
       if (!res.ok) {
         var j = await res.json().catch(function () { return {}; });
@@ -614,7 +650,7 @@
       showLoginError(err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = "Send Sign-In Link & Code";
+      btn.textContent = "Forgot password? Email me a sign-in link";
     }
   });
 

@@ -21,14 +21,19 @@
           <h1 id="loginTitle" class="chrome-heading">GOLF CARTS OF TEXAS</h1>
         </div>
       </div>
-      <p class="muted">Authorized team sign-in for inventory, leads, and reports. No password needed — we email a one-time sign-in link and 6-digit code.</p>
+      <p class="muted">Authorized team sign-in for inventory, leads, and reports. Sign in with your email and password.</p>
 
       <form id="emailForm" class="stack" novalidate>
         <label class="field">
           <span>Your email address</span>
           <input id="loginEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@gmail.com" required>
         </label>
-        <button id="sendOtpBtn" type="submit" class="btn btn-red btn-lg btn-block">Email Me a Sign-In Link</button>
+        <label class="field">
+          <span>Password</span>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password" required>
+        </label>
+        <button id="passwordBtn" type="submit" class="btn btn-red btn-lg btn-block">Sign In</button>
+        <button id="sendOtpBtn" type="button" class="btn btn-ghost btn-block">Forgot password? Email me a sign-in link</button>
       </form>
 
       <form id="otpForm" class="stack" hidden novalidate>
