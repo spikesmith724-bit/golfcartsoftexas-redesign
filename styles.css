@@ -830,6 +830,31 @@ header .brand strong{font-family:'Exo 2',sans-serif!important;font-weight:900!im
  #keychains .merch-badge,#kids .merch-badge{position:static;order:-1;align-self:stretch;margin:0;border:0;border-radius:0;text-align:left;padding:6px 8px}
 }
 
+/* New Year 2027 theme (temporary). Hidden unless html.ny-on is set by the head date check. */
+.ny-banner{display:none}
+html.ny-on .ny-banner{display:block;position:relative;background:linear-gradient(90deg,#0b0f13 0%,#141a20 50%,#0b0f13 100%);color:#fff;border-bottom:1px solid rgba(217,180,90,.55);box-shadow:inset 0 -1px 0 rgba(124,194,66,.25)}
+html.ny-on.ny-dismissed .ny-banner{display:none}
+.ny-in{display:flex;align-items:center;justify-content:center;gap:16px;padding-top:8px;padding-bottom:8px;min-height:44px}
+.ny-msg{margin:0;font-family:'Exo 2',sans-serif;font-style:italic;font-weight:900;font-size:1.02rem;letter-spacing:.01em;line-height:1.25;background:linear-gradient(180deg,#fff 0%,#f3f5f7 38%,#c9ced4 52%,#fff 70%,#dfe3e7 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px rgba(244,210,122,.35))}
+.ny-spark{-webkit-text-fill-color:initial;color:#fff}
+.ny-sub{color:#F4D27A;-webkit-text-fill-color:#F4D27A;font-weight:800}
+.ny-btn{flex:none;display:inline-block;padding:6px 14px;border-radius:999px;background:var(--lime,#7CC242);color:#0b0f13;font-weight:800;font-size:.86rem;text-decoration:none;border:1px solid #9ad85f;box-shadow:0 0 14px rgba(124,194,66,.35)}
+.ny-btn:hover{background:#8fd152;color:#0b0f13}
+.ny-close{flex:none;background:transparent;border:0;color:#c9d1d8;font-size:1.5rem;line-height:1;padding:2px 6px;cursor:pointer;border-radius:6px}
+.ny-close:hover{color:#fff}
+.ny-fx{display:none}
+html.ny-on .home-hero .ny-fx{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+html.ny-on .home-hero .hero-wrap{position:relative;z-index:2}
+.ny-year{display:none}
+html.ny-on .ny-year{display:inline-block;font-family:'Exo 2',sans-serif;font-style:italic;font-weight:900;font-size:clamp(1.1rem,1.8vw,1.5rem);letter-spacing:.18em;line-height:1;margin:0 0 10px;padding:4px 12px 4px 14px;border:1px solid rgba(244,210,122,.6);border-radius:999px;background:linear-gradient(180deg,#FFF4D0 0%,#F4D27A 40%,#B8892E 55%,#FFE9B0 75%,#D9B45A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 8px rgba(244,210,122,.55));pointer-events:none}
+@media(max-width:640px){
+ .ny-in{flex-wrap:wrap;gap:6px 10px;padding-right:40px;position:relative;justify-content:flex-start}
+ .ny-msg{font-size:.95rem;flex:1 1 100%}
+ .ny-sub{display:inline}
+ .ny-close{position:absolute;right:12px;top:6px}
+}
+@media(prefers-reduced-motion:reduce){html.ny-on .home-hero .ny-fx{display:none}}
+
 /* Performance: <picture> wrappers must not affect layout */
 picture{display:contents}picture>source{display:none}
 

@@ -8,7 +8,10 @@
 @font-face{font-family:'Exo 2';font-style:italic;font-weight:800 900;font-display:swap;src:url(../fonts/exo2-italic.woff2) format('woff2')}
 @font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(../fonts/inter.woff2) format('woff2')}
 @font-face{font-family:'Montserrat';font-style:normal;font-weight:600 700;font-display:swap;src:url(../fonts/montserrat.woff2) format('woff2')}</style>
-<link rel="stylesheet" href="../styles.css?v=20261229x12">
+<script>/* New Year 2027 theme: on Jan 1-7, 2027 (America/Chicago), or with ?newyear=1. Off from Jan 8. */
+(function(){try{var f=/(?:^|[?&])newyear=1(?:&|$)/.test(location.search);var p={},a=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());for(var i=0;i<a.length;i++)p[a[i].type]=a[i].value;var h=(p.hour==='24')?'00':p.hour;var k=p.year+p.month+p.day+h+p.minute;var on=f||(k>='202701010000'&&k<'202701080000');if(on){var d=document.documentElement;d.classList.add('ny-on');try{if(sessionStorage.getItem('nyDismissed')==='1')d.classList.add('ny-dismissed')}catch(e){}}}catch(e){}})();
+</script>
+<link rel="stylesheet" href="../styles.css?v=20261231ny1">
 <meta property="og:title" content="Golf Carts in Houston, TX | Golf Carts of Texas"><meta property="og:description" content="Golf carts for Houston, TX: authorized Tomberlin dealer with custom builds, pre-owned carts, fleet sales and service in Bacliff and Galveston."><meta property="og:image" content="../img/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"AutoDealer","name":"Golf Carts of Texas","url":"https://golfcartsoftexas.com/golf-carts-houston-tx/","email":"Golfcartsoftexas@gmail.com","telephone":"281-559-3171","address":{"@type":"PostalAddress","streetAddress":"3615 Hwy 146","addressLocality":"Bacliff","addressRegion":"TX","postalCode":"77518","addressCountry":"US"},"areaServed":["Houston","Greater Houston","Houston Bay Area","Texas Gulf Coast"],"brand":[{"@type":"Brand","name":"Tomberlin"},{"@type":"Brand","name":"Star EV"},{"@type":"Brand","name":"NIU EV"},{"@type":"Brand","name":"Solana"},{"@type":"Brand","name":"Bintelli"},{"@type":"Brand","name":"ActivEV"},{"@type":"Brand","name":"Aries EV"}],"department":[{"@type":"AutoDealer","name":"Golf Carts of Texas \u2014 Main location & service","telephone":["281-559-3171","832-814-0452"],"address":{"@type":"PostalAddress","streetAddress":"3615 Hwy 146","addressLocality":"Bacliff","addressRegion":"TX","postalCode":"77518","addressCountry":"US"}},{"@type":"AutoDealer","name":"Golf Carts of Texas \u2014 Galveston location","telephone":"409-256-7717","address":{"@type":"PostalAddress","streetAddress":"3538 Broadway","addressLocality":"Galveston","addressRegion":"TX","postalCode":"77550","addressCountry":"US"}}]}</script>
 </head><body>
@@ -16,6 +19,7 @@
   <span>Authorized Dealer: Tomberlin · Star EV · NIU EV · Solana · Bintelli · ActivEV · Aries EV · Venom EV · Bacliff, TX</span>
   <span class="tb-right"><a href="tel:281-559-3171">Office 281-559-3171</a><a href="tel:832-814-0452">Shop 832-814-0452</a></span>
 </div></div>
+<div class="ny-banner" role="region" aria-label="New Year greeting"><div class="wrap ny-in"><p class="ny-msg"><span class="ny-spark" aria-hidden="true">&#127878;</span> Happy New Year from Golf Carts of Texas<span class="ny-sub"> &middot; Start 2027 on a new ride.</span></p><a class="ny-btn" href="../current-inventory/">See Current Inventory</a><button type="button" class="ny-close" aria-label="Dismiss New Year banner">&times;</button></div></div>
 <header class="site-header"><div class="wrap hdr">
   <a class="brand" href="../"><picture><source type="image/avif" srcset="../img/opt/img-gcot-cart-header-png-233.avif 233w" sizes="110px"><source type="image/webp" srcset="../img/opt/img-gcot-cart-header-png-233.webp 233w" sizes="110px"><img src="../img/gcot-cart-header.png?v=1" alt="Golf Carts of Texas logo" width="102" height="96"></picture><span><strong>Golf Carts<br class="nm-br"> of Texas</strong><small>New · Custom · Pre-Owned · Service</small></span></a>
   <button class="menu-btn" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -95,4 +99,5 @@
 </nav>
 <a class="quote-fab" href="../get-a-quote/">Get a Quote</a>
 <script src="../site.js?v=20261230x1"></script>
+<script src="../newyear.js" defer></script>
 </body></html>
