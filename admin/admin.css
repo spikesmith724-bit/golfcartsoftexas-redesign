@@ -254,3 +254,51 @@ input:focus,select:focus,textarea:focus{border-color:var(--lime);box-shadow:0 0 
   background:#111b2b;border:1px solid var(--lime);color:#fff;padding:11px 18px;border-radius:999px;
   font-size:13.5px;font-weight:600;box-shadow:0 12px 32px rgba(0,0,0,.5);max-width:92vw;text-align:center;
 }
+
+/* ---- Website traffic & merch interest ---- */
+.traffic-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:30px 0 14px;padding-top:22px;border-top:1px solid var(--border)}
+.traffic-head h2{margin:0}
+.traffic-head .muted{margin:4px 0 0}
+.traffic-periods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+@media(min-width:800px){.traffic-periods{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.period-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.period-card.is-today{border-color:rgba(154,230,25,.45);box-shadow:0 0 0 1px rgba(154,230,25,.15) inset}
+.period-label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.period-views{font-family:'Exo 2',sans-serif;font-weight:900;font-style:italic;font-size:2.1rem;line-height:1.1;margin-top:4px;color:#fff}
+.period-card.is-today .period-views{color:var(--lime)}
+.period-views small{font-size:.8rem;font-style:normal;font-weight:700;color:var(--muted);margin-left:6px;letter-spacing:.04em}
+.period-visitors{font-size:13px;color:#cbd5e1;margin-top:4px}
+.period-visitors strong{color:#fff}
+.traffic-daily-card{margin-bottom:14px}
+.traffic-grid{margin-bottom:4px}
+.report-card h3 .small{font-family:Inter,sans-serif;font-style:normal;font-weight:500;text-transform:none;letter-spacing:0;margin-left:6px}
+.daily-chart{display:flex;align-items:flex-end;gap:4px;height:170px;padding-top:18px}
+.daily-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.daily-bar{width:100%;max-width:34px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--lime),var(--red));min-height:2px;position:relative}
+.daily-bar.is-zero{background:rgba(255,255,255,.08)}
+.daily-bar.is-today{box-shadow:0 0 0 2px rgba(154,230,25,.6)}
+.daily-num{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:700;color:#e2e8f0;white-space:nowrap}
+.daily-lbl{font-size:10px;color:var(--muted);margin-top:6px;white-space:nowrap;height:13px}
+@media(max-width:640px){.daily-chart{gap:2px;height:140px}.daily-lbl{font-size:9px}.daily-num{font-size:9px}}
+.bar-sub{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:1px}
+.device-split{display:flex;flex-direction:column;gap:12px}
+.device-bar{display:flex;height:18px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08)}
+.device-seg{height:100%}
+.device-seg.mobile{background:var(--lime)}
+.device-seg.desktop{background:var(--red)}
+.device-seg.tablet{background:#38bdf8}
+.device-legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px}
+.device-legend span{display:inline-flex;align-items:center;gap:7px}
+.device-legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.device-legend i.mobile{background:var(--lime)}
+.device-legend i.desktop{background:var(--red)}
+.device-legend i.tablet{background:#38bdf8}
+.seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:999px;padding:3px;gap:2px;background:rgba(255,255,255,.03)}
+.seg-btn{background:transparent;border:0;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer}
+.seg-btn.is-active{background:var(--lime);color:#0a0f18}
+.merch-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:560px){.merch-kpis{grid-template-columns:1fr}.merch-kpis .kpi-val{font-size:1.7rem}}
+.sales-empty{border:1px dashed var(--border-strong);border-radius:12px;padding:18px 16px;text-align:center;background:rgba(255,255,255,.02)}
+.sales-empty-title{font-family:'Exo 2',sans-serif;font-weight:900;font-style:italic;text-transform:uppercase;color:#fff;font-size:1.05rem;margin-bottom:6px}
+.sales-empty p{margin:0}
+.traffic-error{padding:14px 16px;border:1px dashed var(--border-strong);border-radius:12px;color:var(--muted)}

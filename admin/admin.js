@@ -72,6 +72,8 @@
     state.session = sess;
     if (sess) {
       try { localStorage.setItem(SESSION_KEY, JSON.stringify(sess)); } catch (e) {}
+      // Mark this browser as a dealer browser so its visits are not counted in website traffic.
+      try { localStorage.setItem("gct_admin_browser", "1"); } catch (e) {}
     } else {
       try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
     }
@@ -229,6 +231,7 @@
       renderLeads();
       renderReports();
       updateTabBadges();
+      loadTraffic();
     } catch (err) {
       toast("Failed to load data: " + err.message);
     }
@@ -587,6 +590,235 @@
     }
   }
 
+
+  /* ---- Website Traffic & Merch Interest ---- */
+  var trafficData = null;
+  var merchRange = "d30";
+
+  var PAGE_NAMES = {
+    "/": "Home",
+    "/current-inventory/": "Current Inventory",
+    "/merch/": "Merch",
+    "/parts-service/": "Parts & Service",
+    "/contact-us/": "Contact Us",
+    "/get-a-quote/": "Get a Quote",
+    "/trade-in/": "Trade-In",
+    "/finance/": "Financing",
+    "/about-golf-carts-of-texas/": "About Us",
+    "/showroom/": "Showroom",
+    "/gallery/": "Gallery",
+    "/new-golf-carts/": "New Golf Carts",
+    "/pre-owned-golf-carts/": "Pre-Owned Golf Carts",
+    "/custom-builds/": "Custom Builds",
+    "/custom-golf-carts/": "Custom Golf Carts",
+    "/custom-paint-jobs/": "Custom Paint Jobs",
+    "/lift-kits/": "Lift Kits",
+    "/lithium-batteries/": "Lithium Batteries",
+    "/golf-cart-accessories/": "Accessories",
+    "/electronics-sound-systems/": "Electronics & Sound Systems",
+    "/tires-and-wheels/": "Tires & Wheels",
+    "/seats/": "Seats",
+    "/steering-wheels/": "Steering Wheels",
+    "/brush-guards-wind-shields/": "Brush Guards & Windshields",
+    "/fleet-government/": "Fleet & Government",
+    "/capabilities-statement/": "Capabilities Statement",
+    "/areas-we-serve/": "Areas We Serve",
+    "/videos/": "Videos",
+    "/gcot-video/": "Video",
+    "/golf-cart-battery-maintenance/": "Battery Maintenance",
+    "/privacy-policy/": "Privacy Policy",
+    "/thank-you/": "Thank You"
+  };
+
+  function normPath(p) {
+    p = String(p || "/");
+    p = p.replace(/index\.html?$/i, "");
+    if (p.charAt(0) !== "/") p = "/" + p;
+    if (p.length > 1 && p.charAt(p.length - 1) !== "/") p += "/";
+    return p;
+  }
+
+  function titleCase(slug) {
+    return slug.split("-").map(function (w) {
+      if (!w) return w;
+      if (w === "tx") return "TX";
+      if (w === "ev") return "EV";
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(" ");
+  }
+
+  function pageName(p) {
+    var n = normPath(p);
+    if (PAGE_NAMES[n]) return PAGE_NAMES[n];
+    var parts = n.split("/").filter(Boolean);
+    if (!parts.length) return "Home";
+    if (parts[0] === "new-golf-carts" && parts.length > 1) return titleCase(parts[parts.length - 1]);
+    var m = /^golf-carts-(.+)-tx$/.exec(parts[0]);
+    if (m) return "Golf Carts " + titleCase(m[1]) + " TX";
+    return titleCase(parts[parts.length - 1]);
+  }
+
+  function sourceName(s) {
+    s = String(s || "Direct").toLowerCase();
+    if (s === "direct") return "Direct / typed in / app";
+    if (/(^|\.)google\./.test(s) || s === "com.google.android.googlequicksearchbox") return "Google";
+    if (/facebook\.com$|^facebook\.com|fb\.com$|fb\.me$/.test(s)) return "Facebook";
+    if (/instagram\.com$/.test(s)) return "Instagram";
+    if (/bing\.com$/.test(s)) return "Bing";
+    if (/duckduckgo\.com$/.test(s)) return "DuckDuckGo";
+    if (/yahoo\./.test(s)) return "Yahoo";
+    if (/tiktok\.com$/.test(s)) return "TikTok";
+    if (/(^|\.)t\.co$|twitter\.com$|x\.com$/.test(s)) return "X / Twitter";
+    if (/youtube\.com$|youtu\.be$/.test(s)) return "YouTube";
+    if (/golfcartsoftexas\.printful\.me$|printful\./.test(s)) return "Printful store";
+    if (/nextdoor\.com$/.test(s)) return "Nextdoor";
+    if (/craigslist\./.test(s)) return "Craigslist";
+    return s;
+  }
+
+  function renderBarListSub(el, rows) {
+    if (!rows.length) {
+      el.innerHTML = '<p class="muted small" style="margin:0">No data yet.</p>';
+      return;
+    }
+    var max = Math.max.apply(null, rows.map(function (r) { return r.count; }).concat([1]));
+    el.innerHTML = rows.map(function (r) {
+      var pct = Math.round((r.count / max) * 100);
+      return '<div class="bar-row">' +
+        '<div class="bar-meta"><span>' + esc(r.label) + (r.sub ? '<span class="bar-sub">' + esc(r.sub) + '</span>' : '') + '</span><strong>' + r.count + '</strong></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+        '</div>';
+    }).join("");
+  }
+
+  function fmtDay(iso, withMonth) {
+    var p = String(iso).split("-");
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return withMonth ? d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : String(d.getDate());
+  }
+
+  function renderDaily(el, days) {
+    if (!days || !days.length) { el.innerHTML = '<p class="muted small">No data yet.</p>'; return; }
+    var max = Math.max.apply(null, days.map(function (d) { return d.views; }).concat([1]));
+    var narrow = window.innerWidth < 640;
+    el.innerHTML = days.map(function (d, i) {
+      var h = d.views ? Math.max(4, Math.round((d.views / max) * 100)) : 2;
+      var isToday = i === days.length - 1;
+      var showLbl = narrow ? (i % 5 === 0 || isToday) : (i % 2 === 0 || isToday);
+      var lbl = showLbl ? fmtDay(d.day, i === 0 || String(d.day).slice(-2) === "01" || isToday) : "";
+      return '<div class="daily-col" title="' + esc(fmtDay(d.day, true)) + ': ' + d.views + ' views, ' + d.visitors + ' visitors">' +
+        '<div class="daily-bar' + (d.views ? '' : ' is-zero') + (isToday ? ' is-today' : '') + '" style="height:' + h + '%">' +
+        (d.views && (!narrow || d.views === max) ? '<span class="daily-num">' + d.views + '</span>' : '') +
+        '</div><div class="daily-lbl">' + esc(lbl) + '</div></div>';
+    }).join("");
+  }
+
+  function renderDevices(el, list) {
+    var totals = { mobile: 0, desktop: 0, tablet: 0 };
+    (list || []).forEach(function (d) { if (totals[d.device] != null) totals[d.device] += Number(d.views) || 0; });
+    var sum = totals.mobile + totals.desktop + totals.tablet;
+    if (!sum) { el.innerHTML = '<p class="muted small" style="margin:0">No data yet.</p>'; return; }
+    var keys = ["mobile", "desktop"].concat(totals.tablet ? ["tablet"] : []);
+    var names = { mobile: "Mobile", desktop: "Desktop", tablet: "Tablet" };
+    el.innerHTML = '<div class="device-bar">' + keys.map(function (k) {
+      return '<div class="device-seg ' + k + '" style="width:' + (totals[k] / sum * 100).toFixed(1) + '%"></div>';
+    }).join("") + '</div><div class="device-legend">' + keys.map(function (k) {
+      return '<span><i class="' + k + '"></i>' + names[k] + ' <strong>' + totals[k] + '</strong> (' + Math.round(totals[k] / sum * 100) + '%)</span>';
+    }).join("") + '</div>';
+  }
+
+  function renderTraffic() {
+    var t = trafficData;
+    if (!t) return;
+    var r = t.ranges || {};
+    var periods = [["today", "Today"], ["d7", "Last 7 Days"], ["d30", "Last 30 Days"], ["all", "All Time"]];
+    $("trafficPeriods").innerHTML = periods.map(function (p) {
+      var x = r[p[0]] || { views: 0, visitors: 0 };
+      return '<div class="period-card' + (p[0] === "today" ? ' is-today' : '') + '">' +
+        '<div class="period-label">' + p[1] + '</div>' +
+        '<div class="period-views">' + Number(x.views || 0).toLocaleString("en-US") + '<small>views</small></div>' +
+        '<div class="period-visitors"><strong>' + Number(x.visitors || 0).toLocaleString("en-US") + '</strong> unique visitor' + (Number(x.visitors) === 1 ? '' : 's') + '</div>' +
+        '</div>';
+    }).join("");
+    if (t.since) {
+      $("trafficNote").textContent = "How many people visit golfcartsoftexas.com and which pages they look at. Counting since " + fmtDateTime(t.since) + ".";
+    } else {
+      $("trafficNote").textContent = "How many people visit golfcartsoftexas.com and which pages they look at. No visits recorded yet.";
+    }
+    renderDaily($("trafficDaily"), t.daily || []);
+
+    // Merge paths that differ only by trailing slash.
+    var merged = {};
+    (t.pages || []).forEach(function (p) {
+      var k = normPath(p.path);
+      if (!merged[k]) merged[k] = { views: 0, visitors: 0 };
+      merged[k].views += Number(p.views) || 0;
+    });
+    var pages = Object.keys(merged).sort(function (a, b) { return merged[b].views - merged[a].views; }).slice(0, 12);
+    renderBarListSub($("trafficPages"), pages.map(function (k) {
+      return { label: pageName(k), sub: k, count: merged[k].views };
+    }));
+
+    var refs = {};
+    (t.referrers || []).forEach(function (x) {
+      var n = sourceName(x.source);
+      refs[n] = (refs[n] || 0) + (Number(x.views) || 0);
+    });
+    renderBarListSub($("trafficRefs"), Object.keys(refs).sort(function (a, b) { return refs[b] - refs[a]; }).map(function (k) {
+      return { label: k, count: refs[k] };
+    }));
+    renderDevices($("trafficDevices"), t.devices);
+    renderMerch();
+  }
+
+  function renderMerch() {
+    var t = trafficData;
+    if (!t) return;
+    var mp = t.merch_page || {};
+    var buys = ((t.merch_buy || {})[merchRange]) || [];
+    var views = ((t.merch_item_views || {})[merchRange]) || [];
+    var buyTotal = buys.reduce(function (a, b) { return a + (Number(b.clicks) || 0); }, 0);
+    $("merchKpis").innerHTML = [
+      { label: "Merch Page Views", val: Number(mp[merchRange] || 0) },
+      { label: "Buy Now Clicks", val: buyTotal },
+      { label: "Merch Items Viewed Larger", val: views.reduce(function (a, b) { return a + (Number(b.views) || 0); }, 0) }
+    ].map(function (k) {
+      return '<div class="kpi-card"><div class="kpi-label">' + esc(k.label) + '</div><div class="kpi-val">' + k.val.toLocaleString("en-US") + '</div></div>';
+    }).join("");
+
+    // Group Buy Now clicks by product, list colors underneath.
+    var byProduct = {};
+    buys.forEach(function (b) {
+      var n = b.product || "Unknown";
+      if (!byProduct[n]) byProduct[n] = { clicks: 0, variants: {} };
+      byProduct[n].clicks += Number(b.clicks) || 0;
+      if (b.variant) byProduct[n].variants[b.variant] = (byProduct[n].variants[b.variant] || 0) + (Number(b.clicks) || 0);
+    });
+    renderBarListSub($("merchBuy"), Object.keys(byProduct).sort(function (a, b) { return byProduct[b].clicks - byProduct[a].clicks; }).slice(0, 12).map(function (k) {
+      var v = byProduct[k].variants;
+      var sub = Object.keys(v).sort(function (a, b) { return v[b] - v[a]; }).map(function (c) { return c + " " + v[c]; }).join(" · ");
+      return { label: k, sub: sub, count: byProduct[k].clicks };
+    }));
+    renderBarListSub($("merchViews"), views.slice(0, 12).map(function (x) {
+      return { label: x.product || "Unknown", count: Number(x.views) || 0 };
+    }));
+  }
+
+  async function loadTraffic() {
+    try {
+      var data = await api("/rest/v1/rpc/admin_traffic_report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}"
+      });
+      trafficData = data;
+      renderTraffic();
+    } catch (err) {
+      var body = $("trafficBody");
+      if (body && !trafficData) body.insertAdjacentHTML("afterbegin", '<p class="traffic-error">Website traffic could not be loaded: ' + esc(err.message) + '</p>');
+    }
+  }
+
   /* ---- Event Wiring ---- */
   function switchTab(tab) {
     state.activeTab = tab;
@@ -742,6 +974,15 @@
   });
 
   $("refreshAllBtn").addEventListener("click", loadAllData);
+  if ($("merchRange")) {
+    $("merchRange").addEventListener("click", function (e) {
+      var b = e.target.closest(".seg-btn");
+      if (!b) return;
+      merchRange = b.getAttribute("data-range") || "d30";
+      Array.prototype.forEach.call($("merchRange").querySelectorAll(".seg-btn"), function (x) { x.classList.toggle("is-active", x === b); });
+      renderMerch();
+    });
+  }
 
   // Inventory filters & actions
   $("invSearch").addEventListener("input", renderInventory);
@@ -994,6 +1235,7 @@
     var fromHash = await handleHashCallback();
     if (!fromHash) {
       state.session = loadSession();
+      if (state.session) { try { localStorage.setItem("gct_admin_browser", "1"); } catch (e) {} }
       if (state.session) {
         await refreshSessionIfNeeded();
       }

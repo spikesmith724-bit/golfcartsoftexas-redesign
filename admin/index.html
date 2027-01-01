@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Dealer Admin Portal — Golf Carts of Texas</title>
   <link rel="icon" href="../img/gcot-logo-footer.png?v=2">
-  <link rel="stylesheet" href="admin.css?v=1">
+  <link rel="stylesheet" href="admin.css?v=2">
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -192,6 +192,68 @@
             <div id="repFollowUps" class="followup-list"></div>
           </section>
         </div>
+
+        <!-- WEBSITE TRAFFIC -->
+        <div class="traffic-head">
+          <div>
+            <h2 class="chrome-heading">WEBSITE TRAFFIC</h2>
+            <p class="muted" id="trafficNote">How many people visit golfcartsoftexas.com and which pages they look at.</p>
+          </div>
+        </div>
+        <div id="trafficBody">
+          <div class="traffic-periods" id="trafficPeriods"></div>
+          <section class="report-card traffic-daily-card">
+            <h3>Daily Views <span class="muted small">last 30 days</span></h3>
+            <div id="trafficDaily" class="daily-chart"></div>
+          </section>
+          <div class="report-grid traffic-grid">
+            <section class="report-card">
+              <h3>Top Pages <span class="muted small">last 30 days</span></h3>
+              <div id="trafficPages" class="bar-list"></div>
+            </section>
+            <section class="report-card">
+              <h3>Where Visitors Come From <span class="muted small">last 30 days</span></h3>
+              <div id="trafficRefs" class="bar-list"></div>
+            </section>
+            <section class="report-card">
+              <h3>Mobile vs Desktop <span class="muted small">last 30 days</span></h3>
+              <div id="trafficDevices" class="device-split"></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- MERCH INTEREST -->
+        <div class="traffic-head">
+          <div>
+            <h2 class="chrome-heading">MERCH INTEREST</h2>
+            <p class="muted">Which merch people look at and click Buy Now on.</p>
+          </div>
+          <div class="seg" id="merchRange" role="group" aria-label="Merch time range">
+            <button type="button" class="seg-btn" data-range="d7">7 days</button>
+            <button type="button" class="seg-btn is-active" data-range="d30">30 days</button>
+            <button type="button" class="seg-btn" data-range="all">All time</button>
+          </div>
+        </div>
+        <div class="kpi-grid merch-kpis" id="merchKpis"></div>
+        <div class="report-grid">
+          <section class="report-card">
+            <h3>Top Merch by Buy Now Clicks</h3>
+            <div id="merchBuy" class="bar-list"></div>
+          </section>
+          <section class="report-card">
+            <h3>Top Merch Viewed Larger</h3>
+            <div id="merchViews" class="bar-list"></div>
+          </section>
+          <section class="report-card merch-sales">
+            <h3>Merch Sales</h3>
+            <div class="sales-empty">
+              <div class="sales-empty-title">Connect Printful to see sales</div>
+              <p class="muted small">Actual orders and what was bought live in Printful. Once Printful is connected, orders and best-selling items will show here. Until then, Buy Now clicks above show what shoppers are interested in.</p>
+            </div>
+          </section>
+        </div>
+
+
       </section>
     </main>
   </div>
@@ -350,6 +412,6 @@
   </datalist>
 
   <script src="../supabase-config.js"></script>
-  <script src="admin.js?v=1"></script>
+  <script src="admin.js?v=2"></script>
 </body>
 </html>
