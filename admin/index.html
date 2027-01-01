@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Dealer Admin Portal — Golf Carts of Texas</title>
   <link rel="icon" href="../img/gcot-logo-footer.png?v=2">
-  <link rel="stylesheet" href="admin.css?v=f815d0adbcdb">
+  <link rel="stylesheet" href="admin.css?v=cf170694a7e6">
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -244,11 +244,12 @@
             <h3>Top Merch Viewed Larger</h3>
             <div id="merchViews" class="bar-list"></div>
           </section>
-          <section class="report-card merch-sales">
+          <section class="report-card merch-sales" id="merchSales">
             <h3>Merch Sales</h3>
+            <div id="merchSalesBody" aria-live="polite">
             <div class="sales-empty">
-              <div class="sales-empty-title">Connect Printful to see sales</div>
-              <p class="muted small">Actual orders and what was bought live in Printful. Once Printful is connected, orders and best-selling items will show here. Until then, Buy Now clicks above show what shoppers are interested in.</p>
+              <p class="muted">No merch sales recorded yet. Sales sync from Printful daily.</p>
+            </div>
             </div>
           </section>
         </div>
@@ -412,6 +413,7 @@
   </datalist>
 
   <script src="../supabase-config.js"></script>
-  <script src="admin.js?v=c78fe3d1bf0c"></script>
+  <script src="admin.js?v=fdd867102718"></script>
+  <script src="printful-sales.js?v=7d822249b73a"></script>
 </body>
 </html>

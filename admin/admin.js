@@ -184,6 +184,18 @@
     return h;
   }
 
+  function salesEvent(name) {
+    try { document.dispatchEvent(new CustomEvent(name)); }
+    catch (err) { console.error("Merch sales update failed.", err); }
+  }
+
+  window.GCTAdminAuthHeaders = async function (force, sent) {
+    if (force && state.session && "Bearer " + state.session.access_token === sent) {
+      await refreshSessionIfNeeded(true);
+    }
+    return authHeaders();
+  };
+
   async function api(path, opts) {
     opts = opts || {};
     // Anonymous requests succeed for some tables but return empty or partial
@@ -247,6 +259,7 @@
   function showLoginView() {
     $("loginView").hidden = false;
     $("appView").hidden = true;
+    salesEvent("gct:admin-logout");
   }
 
   async function enterApp() {
@@ -362,6 +375,7 @@
   }
 
   async function performLoadAllData() {
+    salesEvent("gct:data-refresh");
     var errors = [];
     var btn = $("refreshAllBtn");
     if (btn) btn.setAttribute("aria-busy", "true");
@@ -1122,6 +1136,7 @@
     ["inventory", "leads", "reports"].forEach(function (t) {
       $("tab-" + t).hidden = t !== tab;
     });
+    if (tab === "reports") salesEvent("gct:reports-open");
   }
 
   document.querySelectorAll(".tab-btn").forEach(function (btn) {

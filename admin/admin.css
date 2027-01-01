@@ -304,3 +304,45 @@ input:focus,select:focus,textarea:focus{border-color:var(--lime);box-shadow:0 0 
 .traffic-error{padding:14px 16px;border:1px dashed var(--border-strong);border-radius:12px;color:var(--muted)}
 
 .toast{border-radius:14px}
+
+/* Printful merch sales */
+.merch-sales{min-width:0}
+@media(min-width:820px){.merch-sales.ps-connected{grid-column:1/-1}}
+.ps-period{margin:0 0 12px}
+.ps-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ps-kpis .kpi-card{background:rgba(255,255,255,.03);min-width:0}
+.ps-kpis .kpi-val{font-size:clamp(1.35rem,2.6vw,2.1rem);overflow-wrap:anywhere}
+.ps-note{margin:10px 0 20px}
+.ps-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.ps-section{min-width:0;overflow-wrap:anywhere}
+.ps-section h4{margin:0 0 12px;font-family:'Exo 2',sans-serif;font-weight:900;font-style:italic;font-size:1rem;text-transform:uppercase;color:#fff}
+.ps-product{padding:0 0 12px;border-bottom:1px solid var(--border)}
+.ps-product:last-child{border-bottom:0;padding-bottom:0}
+.ps-line{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-size:13.5px}
+.ps-line>*:first-child{min-width:0}
+.ps-qty,.ps-total{white-space:nowrap}
+.ps-qty{color:var(--lime)}
+.ps-variants,.ps-order-items{list-style:none;margin:4px 0 0;padding:0}
+.ps-variants li{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;padding:2px 0}
+.ps-orders{display:flex;flex-direction:column;gap:10px}
+.ps-order{padding:12px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.02);min-width:0}
+.ps-order-date{font-weight:700}
+.ps-order-items{margin:8px 0;font-size:13px}
+.ps-order-items li+li{margin-top:6px}
+.ps-status{display:inline-block;border:1px solid var(--border-strong);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ps-status-warn{color:#f87171}
+.ps-more{margin-top:14px}
+.ps-more summary{cursor:pointer;color:var(--lime);font-size:13px;font-weight:700;padding:6px 0}
+.ps-more[open] summary{margin-bottom:10px}
+.ps-empty{margin:0;padding:12px 0}
+.ps-updated{margin:18px 0 0}
+.ps-error{margin-bottom:12px}
+.ps-error p{margin:0 0 10px}
+@media(max-width:820px){.ps-columns{grid-template-columns:1fr;gap:24px}}
+@media(max-width:560px){
+ .ps-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .ps-kpis .kpi-card{padding:12px 10px;border-radius:10px}
+ .ps-kpis .kpi-label{font-size:10.5px;letter-spacing:.04em}
+ .ps-kpis .kpi-val{font-size:clamp(1.15rem,5.8vw,1.65rem)}
+ .ps-order{padding:10px}
+}
