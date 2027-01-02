@@ -36,13 +36,6 @@
     return "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
   }
 
-  function fmtDate(iso) {
-    if (!iso) return "";
-    var d = new Date(iso);
-    if (isNaN(d.getTime())) return String(iso);
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  }
-
   function fmtDateTime(iso) {
     if (!iso) return "";
     var d = new Date(iso);
@@ -448,3 +441,51 @@
     var errs = [];
     await Promise.all(tasks.map(async function (t) {
       try {
+        var res = await t.run();
+        t.ok(res);
+      } catch (err) {
+        console.error("[monitoring]", t.label, err);
+        t.fail(err);
+        errs.push(t.label + " failed");
+      }
+    }));
+
+    if (errs.length) {
+      showToast("Some monitoring cards could not load: " + errs.join(", ") + ".");
+    }
+  }
+
+  var seg = $("cartInterestRange");
+  if (seg) {
+    seg.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-range]");
+      if (!btn) return;
+      cartRange = btn.getAttribute("data-range") || "d30";
+      seg.querySelectorAll(".seg-btn").forEach(function (b) {
+        b.classList.toggle("is-active", b === btn);
+      });
+      renderCartInterest();
+    });
+  }
+
+  document.addEventListener("gct:data-refresh", loadAllMonitoring);
+  document.addEventListener("gct:reports-open", function () {
+    renderLotAge(window.GCT_ADMIN_CARTS);
+    if (!cartReportData) loadAllMonitoring();
+  });
+  document.addEventListener("gct:tradeins-open", function () {
+    if (readToken()) {
+      rpc("admin_trade_ins_report").then(renderTradeIns).catch(function (e) { console.error(e); });
+    }
+  });
+  document.addEventListener("gct:inventory-loaded", function () {
+    renderLotAge(window.GCT_ADMIN_CARTS);
+  });
+  document.addEventListener("gct:admin-logout", function () {
+    cartReportData = null;
+  });
+
+  if (readToken()) {
+    setTimeout(loadAllMonitoring, 200);
+  }
+})();
