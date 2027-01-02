@@ -11,7 +11,7 @@
 <script>/* New Year 2027 theme: on Jan 1-7, 2027 (America/Chicago), or with ?newyear=1. Off from Jan 8. */
 (function(){try{var f=/(?:^|[?&])newyear=1(?:&|$)/.test(location.search);var p={},a=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());for(var i=0;i<a.length;i++)p[a[i].type]=a[i].value;var h=(p.hour==='24')?'00':p.hour;var k=p.year+p.month+p.day+h+p.minute;var on=f||(k>='202701010000'&&k<'202701080000');if(on){var d=document.documentElement;d.classList.add('ny-on');try{if(sessionStorage.getItem('nyDismissed')==='1')d.classList.add('ny-dismissed')}catch(e){}}}catch(e){}})();
 </script>
-<link rel="stylesheet" href="../styles.css?v=20261231ny1">
+<link rel="stylesheet" href="../styles.css?v=20270101header1">
 <meta property="og:title" content="How to Register an LSV in Texas | Step-by-Step Guide"><meta property="og:description" content="Step-by-step guide to titling and registering a low-speed vehicle in Texas: ownership documents, Form 130-U, insurance, dealer and private sales."><meta property="og:image" content="../img/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to Register an LSV in Texas","description":"Step-by-step guide to titling and registering a low-speed vehicle in Texas: ownership documents, Form 130-U, insurance, dealer and private sales.","mainEntityOfPage":"https://golfcartsoftexas.com/register-lsv-texas/","datePublished":"2027-01-01","dateModified":"2027-01-01","author":{"@type":"Organization","name":"Golf Carts of Texas","url":"https://golfcartsoftexas.com/"},"publisher":{"@type":"Organization","name":"Golf Carts of Texas","url":"https://golfcartsoftexas.com/"}}</script>
 </head><body>
@@ -24,7 +24,62 @@
   <a class="brand" href="../"><picture><source type="image/avif" srcset="../img/opt/img-gcot-cart-header-png-233.avif 233w" sizes="110px"><source type="image/webp" srcset="../img/opt/img-gcot-cart-header-png-233.webp 233w" sizes="110px"><img src="../img/gcot-cart-header.png?v=1" alt="Golf Carts of Texas logo" width="102" height="96"></picture><span><strong>Golf Carts<br class="nm-br"> of Texas</strong><small>New · Custom · Pre-Owned · Service</small></span></a>
   <button class="menu-btn" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
   <nav class="main-nav" aria-label="Main"><ul><li class="has-sub"><button class="sub-toggle" aria-expanded="false">Carts<span class="caret" aria-hidden="true"></span></button><ul class="sub"><li><a href="../new-golf-carts/">New Golf Carts</a></li><li><a href="../showroom/">Tomberlin Showroom</a></li><li><a href="../custom-golf-carts/">Custom Golf Carts</a></li><li><a href="../custom-builds/">Custom Builds</a></li><li><a href="../pre-owned-golf-carts/">Pre-Owned Carts</a></li><li><a href="../current-inventory/">Current Inventory</a></li><li><a href="../trade-in/">Trade-In</a></li><li><a href="../custom-paint-jobs/">Custom Paint</a></li></ul></li><li class="has-sub"><button class="sub-toggle" aria-expanded="false">Accessories<span class="caret" aria-hidden="true"></span></button><ul class="sub"><li><a href="../golf-cart-accessories/">All Accessories</a></li><li><a href="../tires-and-wheels/">Tires &amp; Wheels</a></li><li><a href="../seats/">Seats</a></li><li><a href="../lift-kits/">Lift Kits</a></li><li><a href="../steering-wheels/">Steering Wheels</a></li><li><a href="../brush-guards-wind-shields/">Brush Guards &amp; Windshields</a></li><li><a href="../electronics-sound-systems/">Electronics &amp; Sound</a></li><li><a href="../lithium-batteries/">Lithium Batteries</a></li></ul></li><li class="has-sub"><button class="sub-toggle" aria-expanded="false">Service<span class="caret" aria-hidden="true"></span></button><ul class="sub"><li><a href="../parts-service/">Parts &amp; Service</a></li><li><a href="../lithium-batteries/">Lithium Batteries</a></li><li><a href="../golf-cart-battery-maintenance/">Battery Maintenance</a></li></ul></li><li class="has-sub"><button class="sub-toggle" aria-expanded="false">Fleet &amp; Government<span class="caret" aria-hidden="true"></span></button><ul class="sub"><li><a href="../fleet-government/">Fleet &amp; Government Sales</a></li><li><a href="../capabilities-statement/">Capabilities Statement</a></li></ul></li><li><a href="../finance/">Finance</a></li><li><a href="../merch/">Merch</a></li><li class="has-sub"><button class="sub-toggle" aria-expanded="false">About<span class="caret" aria-hidden="true"></span></button><ul class="sub"><li><a href="../about-golf-carts-of-texas/">About Us</a></li><li><a href="../gallery/">Gallery</a></li><li><a href="../videos/">Videos</a></li><li><a href="../areas-we-serve/">Areas We Serve</a></li></ul></li><li class="nav-cta"><a class="btn btn-red" href="../contact-us/">Contact</a></li></ul></nav>
-</div></header>
+</div></header><script>(function(){
+ var brand=document.querySelector('.site-header .brand');
+ if(!brand||brand.dataset.gctDrive)return;
+ brand.dataset.gctDrive='1';
+ var img=brand.querySelector('img'),header=brand.closest('.site-header');
+ if(!img||!header)return;
+ var motion=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+ var key='gctHeaderCartDrive',seen=false,timer;
+ function reduced(){return !!(motion&&motion.matches);}
+ function clear(){clearTimeout(timer);brand.classList.remove('gct-cart-wait','gct-cart-drive','gct-cart-rev');}
+ function placeDust(){
+   var br=brand.getBoundingClientRect();
+   // Use the untransformed layout position for the dust trail.
+   var left=img.offsetLeft,bottom=brand.clientHeight-img.offsetTop-img.offsetHeight;
+   if(br.width){brand.style.setProperty('--gct-dust-left',(left-48)+'px');brand.style.setProperty('--gct-dust-bottom',Math.max(0,bottom+2)+'px');}
+ }
+ function start(name,duration){
+   clear();
+   if(reduced())return;
+   placeDust();
+   brand.classList.add(name);
+   timer=setTimeout(clear,duration+200);
+ }
+ try{seen=sessionStorage.getItem(key)==='1';}catch(e){}
+ if(!seen&&!reduced()){
+   try{sessionStorage.setItem(key,'1');}catch(e){}
+   brand.classList.add('gct-cart-wait');
+   var began=false;
+   function drive(){
+     if(began)return;began=true;
+     if(reduced()){clear();return;}
+     var hr=header.getBoundingClientRect(),ir=img.getBoundingClientRect();
+     brand.style.setProperty('--gct-cart-start',Math.round(hr.left-ir.right)+'px');
+     start('gct-cart-drive',1800);
+   }
+   if(img.complete)drive();
+   else{
+     img.addEventListener('load',drive,{once:true});
+     img.addEventListener('error',function(){began=true;clear();},{once:true});
+     setTimeout(function(){if(!began){began=true;clear();}},1500);
+   }
+ }
+ img.addEventListener('animationend',function(e){
+   if(e.target===img&&(e.animationName==='gctCartDrive'||e.animationName==='gctCartRev'))clear();
+ });
+ brand.addEventListener('mouseenter',function(){
+   if(reduced()||!window.matchMedia||!window.matchMedia('(hover: hover) and (pointer: fine)').matches)return;
+   if(brand.classList.contains('gct-cart-wait')||brand.classList.contains('gct-cart-drive')||brand.classList.contains('gct-cart-rev'))return;
+   start('gct-cart-rev',750);
+ });
+ if(motion){
+   var changed=function(){if(reduced())clear();};
+   if(motion.addEventListener)motion.addEventListener('change',changed);
+   else if(motion.addListener)motion.addListener(changed);
+ }
+})();</script>
 <main><section class="page-hero"><div class="wrap"><h1>How to Register an LSV in Texas</h1><p>Titling and registering a low-speed vehicle, from checking the VIN to filing the paperwork.</p></div></section><section class="sec"><article class="wrap narrow prose guide-prose">
 <p class="lead-p">Texas titles and registers street-legal low-speed vehicles (LSVs) as neighborhood electric vehicles, or NEVs. Start by confirming that the vehicle was manufactured as an LSV. A regular golf cart cannot be registered as one just because accessories were added.</p>
 
@@ -100,7 +155,7 @@
   <a class="ab-quote" href="../get-a-quote/">Quote</a>
 </nav>
 <a class="quote-fab" href="../get-a-quote/">Get a Quote</a>
-<script src="../site.js?v=20261230x1"></script>
+<script src="../site.js?v=20270101header1"></script>
 <script src="../newyear.js" defer></script>
 <script src="../supabase-config.js" defer></script>
 <script src="../analytics.js?v=2" defer></script>
