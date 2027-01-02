@@ -141,5 +141,88 @@
         lastViewed = h ? h.textContent.trim() : '';
       }
     }, true);
+
+    // Inventory cart interest tracking (invisible; admin browsers already skipped above).
+    var seenCarts = {};
+    try {
+      var rawSeen = sessionStorage.getItem('gct_seen_carts_v1');
+      if (rawSeen) seenCarts = JSON.parse(rawSeen) || {};
+    } catch (e) {}
+    function markCartSeen(id, label) {
+      if (!id || seenCarts[id]) return;
+      seenCarts[id] = 1;
+      try { sessionStorage.setItem('gct_seen_carts_v1', JSON.stringify(seenCarts)); } catch (e) {}
+      logEvent('cart_view', {
+        product: String(id).slice(0, 160),
+        variant: label ? String(label).slice(0, 80) : null
+      });
+    }
+    function setupCartObserver() {
+      var grid = document.getElementById('invGrid');
+      if (!grid) return;
+      var io = null;
+      if (typeof IntersectionObserver === 'function') {
+        io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var el = entry.target;
+            var id = el.getAttribute('data-cart-id');
+            var label = el.getAttribute('data-cart-label') || '';
+            markCartSeen(id, label);
+            io.unobserve(el);
+          });
+        }, { threshold: 0.45 });
+      }
+      function observeCards() {
+        var cards = grid.querySelectorAll('.inv-card[data-cart-id]');
+        for (var i = 0; i < cards.length; i++) {
+          var el = cards[i];
+          if (el.__gctObserved) continue;
+          el.__gctObserved = true;
+          if (io) io.observe(el);
+          else markCartSeen(el.getAttribute('data-cart-id'), el.getAttribute('data-cart-label') || '');
+        }
+      }
+      observeCards();
+      if (typeof MutationObserver === 'function') {
+        var mo = new MutationObserver(observeCards);
+        mo.observe(grid, { childList: true });
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', setupCartObserver);
+    } else {
+      setupCartObserver();
+    }
+
+    // Track cart Quote / Finance / Call taps and Google Review clicks.
+    document.addEventListener('click', function (e) {
+      try {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var act = t.closest('a[data-cart-action]');
+        if (act) {
+          var card = act.closest('.inv-card[data-cart-id]');
+          var cid = card && card.getAttribute('data-cart-id');
+          if (cid) {
+            var kind = act.getAttribute('data-cart-action');
+            var evMap = { quote: 'cart_quote', finance: 'cart_finance', call: 'cart_call' };
+            if (evMap[kind]) {
+              logEvent(evMap[kind], {
+                product: String(cid).slice(0, 160),
+                variant: (card.getAttribute('data-cart-label') || '').slice(0, 80) || null
+              });
+            }
+          }
+          return;
+        }
+        var rev = t.closest('a[data-review-shop]');
+        if (rev) {
+          var shop = (rev.getAttribute('data-review-shop') || 'bacliff').toLowerCase().slice(0, 40);
+          var loc = (rev.getAttribute('data-review-loc') || '').slice(0, 80) || null;
+          logEvent('review_click', { product: shop, variant: loc });
+        }
+      } catch (err) {}
+    }, true);
   } catch (e) {}
 })();

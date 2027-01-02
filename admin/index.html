@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Dealer Admin Portal — Golf Carts of Texas</title>
   <link rel="icon" href="../img/gcot-logo-footer.png?v=2">
-  <link rel="stylesheet" href="admin.css?v=cf170694a7e6">
+  <link rel="stylesheet" href="admin.css?v=97ac6fb32818">
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -96,6 +96,10 @@
             <span>Leads</span>
             <span id="tabLeadBadge" class="pill pill-red">0</span>
           </button>
+          <button type="button" class="tab-btn" data-tab="tradeins">
+            <span>Trade-Ins</span>
+            <span id="tabTradeInCount" class="pill">0</span>
+          </button>
           <button type="button" class="tab-btn" data-tab="reports">
             <span>Reports</span>
           </button>
@@ -160,6 +164,18 @@
 
         <div id="leadsList" class="lead-stack"></div>
         <div id="leadsEmpty" class="empty-state" hidden>No leads match that filter.</div>
+      </section>
+
+      <!-- TRADE-INS TAB -->
+      <section id="tab-tradeins" class="tab-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2 class="chrome-heading">TRADE-IN REQUESTS</h2>
+            <p class="muted" id="tradeInsSummaryText">Loading trade-in submissions…</p>
+          </div>
+        </div>
+        <div id="tradeInsList" class="lead-stack"></div>
+        <div id="tradeInsEmpty" class="empty-state" hidden>No trade-in requests recorded yet. New website trade-ins sync automatically.</div>
       </section>
 
       <!-- REPORTS TAB -->
@@ -254,6 +270,73 @@
           </section>
         </div>
 
+        <!-- CART INTEREST -->
+        <div class="traffic-head" id="cartInterestHead">
+          <div>
+            <h2 class="chrome-heading">INTEREST PER CART</h2>
+            <p class="muted">Inventory card views and Quote, Finance, and Call taps on live carts.</p>
+          </div>
+          <div class="seg" id="cartInterestRange" role="group" aria-label="Cart interest time range">
+            <button type="button" class="seg-btn" data-range="d7">7 days</button>
+            <button type="button" class="seg-btn is-active" data-range="d30">30 days</button>
+            <button type="button" class="seg-btn" data-range="all">All time</button>
+          </div>
+        </div>
+        <div class="kpi-grid mon-kpis-3" id="cartInterestKpis"></div>
+        <section class="report-card mon-card-full" id="cartInterestCard">
+          <h3>Carts Ranked by Interest</h3>
+          <div id="cartInterestList" class="mon-list" aria-live="polite"><p class="muted">Loading cart interest…</p></div>
+        </section>
+
+        <!-- DAYS ON LOT & GOOGLE REVIEWS -->
+        <div class="traffic-head" id="lotAgeHead">
+          <div>
+            <h2 class="chrome-heading">DAYS ON LOT &amp; REVIEWS</h2>
+            <p class="muted">Flagged carts past 30 or 60 days, plus Google review link clicks.</p>
+          </div>
+        </div>
+        <div class="report-grid">
+          <section class="report-card" id="lotAgeCard">
+            <h3>Days on Lot <span class="muted small">visible carts</span></h3>
+            <div class="kpi-grid mon-kpis-3 mon-kpis-compact" id="lotAgeKpis"></div>
+            <div id="lotAgeList" class="mon-list" aria-live="polite"><p class="muted">Loading lot age…</p></div>
+          </section>
+          <section class="report-card" id="reviewClicksCard">
+            <h3>Google Review Link Clicks</h3>
+            <div id="reviewClicksBody" aria-live="polite"><p class="muted">Loading review clicks…</p></div>
+          </section>
+        </div>
+
+        <!-- GOOGLE SEARCH -->
+        <div class="traffic-head" id="gscHead">
+          <div>
+            <h2 class="chrome-heading">GOOGLE SEARCH</h2>
+            <p class="muted" id="gscNote">What people search on Google to find golfcartsoftexas.com (last 90 days).</p>
+          </div>
+        </div>
+        <div class="kpi-grid mon-kpis-4" id="gscKpis"></div>
+        <div class="report-grid">
+          <section class="report-card">
+            <h3>Top Search Terms</h3>
+            <div id="gscQueries" class="bar-list" aria-live="polite"><p class="muted">Loading search terms…</p></div>
+          </section>
+          <section class="report-card">
+            <h3>Top Pages in Google Search</h3>
+            <div id="gscPages" class="bar-list" aria-live="polite"><p class="muted">Loading top pages…</p></div>
+          </section>
+        </div>
+
+        <!-- FACEBOOK & INSTAGRAM -->
+        <div class="traffic-head" id="socialHead">
+          <div>
+            <h2 class="chrome-heading">FACEBOOK &amp; INSTAGRAM</h2>
+            <p class="muted" id="socialPostsNote">Recent posts ranked by reach. Stats update daily.</p>
+          </div>
+        </div>
+        <section class="report-card mon-card-full" id="socialPostsCard">
+          <h3>Recent Posts by Reach</h3>
+          <div id="socialPostsList" class="mon-list" aria-live="polite"><p class="muted">Loading social posts…</p></div>
+        </section>
 
       </section>
     </main>
@@ -413,7 +496,8 @@
   </datalist>
 
   <script src="../supabase-config.js"></script>
-  <script src="admin.js?v=fdd867102718"></script>
+  <script src="admin.js?v=bacb52596431"></script>
   <script src="printful-sales.js?v=7d822249b73a"></script>
+  <script src="monitoring.js?v=d2766cdb32c3"></script>
 </body>
 </html>

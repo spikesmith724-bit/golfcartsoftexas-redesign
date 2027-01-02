@@ -394,6 +394,8 @@
         }
         state.carts = results[0];
         state.leads = results[1];
+        window.GCT_ADMIN_CARTS = state.carts;
+        salesEvent("gct:inventory-loaded");
 
         try {
           safeRender("inventory", ["invSummaryText", "invList", "invEmpty"], renderInventory, errors);
@@ -464,6 +466,33 @@
     return lead.next_follow_up === todayISO();
   }
 
+  function daysOnLot(cart) {
+    var raw = (cart && (cart.listed_at || cart.created_at)) || null;
+    if (!raw) return 0;
+    var ms = Date.now() - new Date(raw).getTime();
+    if (!isFinite(ms) || ms < 0) return 0;
+    return Math.floor(ms / 86400000);
+  }
+
+  function timeAgo(iso) {
+    if (!iso) return "";
+    var ms = Date.now() - new Date(iso).getTime();
+    if (!isFinite(ms) || ms < 0) return "just now";
+    var mins = Math.floor(ms / 60000);
+    if (mins < 60) return mins + "m ago";
+    var hrs = Math.floor(mins / 60);
+    if (hrs < 48) return hrs + "h ago";
+    var days = Math.floor(hrs / 24);
+    var remH = hrs % 24;
+    return days + "d" + (remH ? " " + remH + "h" : "") + " ago";
+  }
+
+  function isStaleNewLead(lead) {
+    if (!lead || !lead.created_at) return false;
+    if (String(lead.status || "").toLowerCase() !== "new") return false;
+    return (Date.now() - new Date(lead.created_at).getTime()) > 86400000;
+  }
+
   function updateTabBadges() {
     $("tabInvCount").textContent = String(state.carts.filter(function (c) { return c.status !== "Sold"; }).length);
     var newCount = state.leads.filter(function (l) { return l.status === "New" || isLeadOverdue(l); }).length;
@@ -511,6 +540,12 @@
     list.innerHTML = rows.map(function (c) {
       var title = [c.year, c.brand, c.model].filter(Boolean).join(" ") || "Untitled Cart";
       var stClass = c.status === "Sold" ? "badge-sold" : (c.status === "On Hold" ? "badge-hold" : "badge-avail");
+      var lotDays = (c.visible && c.status !== "Sold") ? daysOnLot(c) : null;
+      var lotBadge = "";
+      if (lotDays != null) {
+        var ageCls = lotDays > 60 ? "badge-age-alert" : (lotDays > 30 ? "badge-age-warn" : "badge-age-ok");
+        lotBadge = '<span class="badge ' + ageCls + '">' + lotDays + 'd on lot</span>';
+      }
       var photos = Array.isArray(c.photos) && c.photos.length ? c.photos : (c.photo ? [c.photo] : []);
       var meta = [c.color, c.seats ? c.seats + " seats" : "", c.location, c.condition, c.lifted ? "Lifted" : "", c.street_legal ? "Street Legal" : ""].filter(Boolean);
       return (
@@ -520,6 +555,7 @@
             '<div class="cart-badges">' +
               '<span class="badge ' + stClass + '">' + esc(c.status) + '</span>' +
               (!c.visible ? '<span class="badge badge-hidden">Hidden</span>' : '') +
+              lotBadge +
             '</div>' +
             (photos.length > 1 ? '<span class="photo-count-badge">' + photos.length + ' photos</span>' : '') +
           '</div>' +
@@ -665,7 +701,8 @@
       return true;
     });
 
-    $("leadsSummaryText").textContent = state.leads.length + " total leads · " + counts.New + " new · " + counts.OVERDUE + " overdue follow-ups";
+    var staleCount = state.leads.filter(isStaleNewLead).length;
+    $("leadsSummaryText").textContent = state.leads.length + " total leads · " + counts.New + " new" + (staleCount ? " (" + staleCount + " unanswered >24h)" : "") + " · " + counts.OVERDUE + " overdue follow-ups";
 
     var list = $("leadsList");
     var empty = $("leadsEmpty");
@@ -679,8 +716,10 @@
     list.innerHTML = rows.map(function (l) {
       var overdue = isLeadOverdue(l);
       var dueToday = isLeadDueToday(l);
+      var staleNew = isStaleNewLead(l);
       var tel = cleanTel(l.phone);
-      var cardCls = "lead-card" + (overdue ? " is-overdue" : (dueToday ? " is-due-today" : ""));
+      var ageText = timeAgo(l.created_at);
+      var cardCls = "lead-card" + (staleNew ? " is-stale-new" : "") + (overdue ? " is-overdue" : (dueToday ? " is-due-today" : ""));
       var statusOpts = ["New", "Contacted", "Quoted", "Sold", "Lost"].map(function (opt) {
         return '<option value="' + opt + '"' + (l.status === opt ? " selected" : "") + '>' + opt + '</option>';
       }).join("");
@@ -694,11 +733,12 @@
                 '<span class="badge">' + esc(l.status) + '</span>' +
                 (l.source ? '<span class="badge">' + esc(l.source) + '</span>' : '') +
                 (l.shop ? '<span class="badge">' + esc(l.shop) + '</span>' : '') +
+                (staleNew ? '<span class="badge badge-stale">UNANSWERED &gt; 24H</span>' : '') +
                 (overdue ? '<span class="badge badge-sold">OVERDUE FOLLOW-UP</span>' : '') +
                 (dueToday ? '<span class="badge badge-hold">FOLLOW UP TODAY</span>' : '') +
               '</div>' +
             '</div>' +
-            '<div class="lead-date">' + esc(fmtDateTime(l.created_at)) + '</div>' +
+            '<div class="lead-date">' + esc(fmtDateTime(l.created_at)) + (ageText ? '<div class="lead-age">' + esc(ageText) + '</div>' : '') + (l.contacted_at ? '<div class="lead-contacted-at">Contacted ' + esc(fmtDateTime(l.contacted_at)) + '</div>' : '') + '</div>' +
           '</div>' +
 
           '<div class="lead-contact-btns">' +
@@ -723,7 +763,10 @@
           '<label class="field"><span>Team Notes</span><textarea class="js-l-notes" rows="2" placeholder="Called, quoted price, trade-in value…">' + esc(l.notes || "") + '</textarea></label>' +
           '<div class="lead-foot">' +
             '<button type="button" class="btn btn-sm btn-danger" data-lead-act="delete">Delete Lead</button>' +
-            '<button type="button" class="btn btn-sm btn-lime" data-lead-act="save">Save Update</button>' +
+            '<div class="lead-foot-right">' +
+              (String(l.status || "").toLowerCase() === "new" ? '<button type="button" class="btn btn-sm btn-contacted" data-lead-act="mark-contacted">✓ Mark Contacted</button>' : '') +
+              '<button type="button" class="btn btn-sm btn-lime" data-lead-act="save">Save Update</button>' +
+            '</div>' +
           '</div>' +
         '</article>'
       );
@@ -1133,10 +1176,12 @@
     document.querySelectorAll(".tab-btn").forEach(function (b) {
       b.classList.toggle("is-active", b.getAttribute("data-tab") === tab);
     });
-    ["inventory", "leads", "reports"].forEach(function (t) {
-      $("tab-" + t).hidden = t !== tab;
+    ["inventory", "leads", "tradeins", "reports"].forEach(function (t) {
+      var el = $("tab-" + t);
+      if (el) el.hidden = t !== tab;
     });
     if (tab === "reports") salesEvent("gct:reports-open");
+    if (tab === "tradeins") salesEvent("gct:tradeins-open");
   }
 
   document.querySelectorAll(".tab-btn").forEach(function (btn) {
@@ -1504,18 +1549,45 @@
     if (!id) return;
     var act = btn.getAttribute("data-lead-act");
 
-    if (act === "save") {
+    if (act === "mark-contacted") {
       btn.disabled = true;
       try {
         await api("/rest/v1/leads?id=eq." + encodeURIComponent(id), {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            status: card.querySelector(".js-l-status").value,
-            assigned_to: card.querySelector(".js-l-assigned").value.trim(),
-            next_follow_up: card.querySelector(".js-l-followup").value || null,
-            notes: card.querySelector(".js-l-notes").value.trim()
+            status: "Contacted",
+            contacted_at: new Date().toISOString()
           })
+        });
+        toast("Lead marked contacted.");
+        await loadAllData();
+      } catch (err) {
+        toast("Update error: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+      return;
+    }
+
+    if (act === "save") {
+      btn.disabled = true;
+      try {
+        var existingLead = state.leads.find(function (x) { return x.id === id; });
+        var nextStatus = card.querySelector(".js-l-status").value;
+        var patchBody = {
+          status: nextStatus,
+          assigned_to: card.querySelector(".js-l-assigned").value.trim(),
+          next_follow_up: card.querySelector(".js-l-followup").value || null,
+          notes: card.querySelector(".js-l-notes").value.trim()
+        };
+        if (existingLead && !existingLead.contacted_at && (nextStatus === "Contacted" || nextStatus === "Quoted" || nextStatus === "Sold")) {
+          patchBody.contacted_at = new Date().toISOString();
+        }
+        await api("/rest/v1/leads?id=eq." + encodeURIComponent(id), {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(patchBody)
         });
         toast("Lead saved.");
         await loadAllData();

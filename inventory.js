@@ -263,7 +263,7 @@
     if (row.Location) metaItems.push("<li>" + esc(row.Location) + "</li>");
     var yearHtml = row.Year ? ' <span class="inv-year">' + esc(row.Year) + "</span>" : "";
     return (
-      '<article class="inv-card' + holdClass + '">' +
+      '<article class="inv-card' + holdClass + '"' + (row.id ? ' data-cart-id="' + esc(row.id) + '" data-cart-label="' + esc(title) + '"' : '') + '>' +
         '<div class="inv-photo">' +
           '<img loading="lazy" src="' + esc(photoSrc(row.Photo)) + '" alt="' + esc(title) + '">' +
           '<span class="inv-status is-' + esc(statusClass) + '">' + esc(status) + "</span>" +
@@ -276,9 +276,9 @@
           badgeRow +
           '<p class="inv-price">' + money(row.Price) + "</p>" +
           '<div class="inv-actions">' +
-            '<a class="btn btn-red btn-sm" href="' + esc(prefix) + "get-a-quote/?cart=" + interest + '">Get a Quote</a>' +
-            '<a class="btn btn-sm" href="' + OCTANE + '" target="_blank" rel="noopener">Finance</a>' +
-            '<a class="btn btn-lime btn-sm" href="tel:' + phone + '">Call</a>' +
+            '<a class="btn btn-red btn-sm" data-cart-action="quote" href="' + esc(prefix) + "get-a-quote/?cart=" + interest + '">Get a Quote</a>' +
+            '<a class="btn btn-sm" data-cart-action="finance" href="' + OCTANE + '" target="_blank" rel="noopener">Finance</a>' +
+            '<a class="btn btn-lime btn-sm" data-cart-action="call" href="tel:' + phone + '">Call</a>' +
           "</div>" +
         "</div>" +
       "</article>"
