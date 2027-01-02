@@ -314,7 +314,9 @@
         "</div>" +
         '<div class="inv-body">' +
           '<p class="eyebrow">' + esc(row.Brand || "Custom Build") + "</p>" +
-          "<h3>" + esc(row.Model) + yearHtml + "</h3>" +
+          "<h3>" + ((row.id && Array.isArray(window.GCT_CART_PAGES) && window.GCT_CART_PAGES.indexOf(cartSlug(row)) !== -1)
+            ? '<a class="inv-detail-link" href="' + esc(prefix) + "cart/" + esc(cartSlug(row)) + '/">' + esc(row.Model) + yearHtml + "</a>"
+            : esc(row.Model) + yearHtml) + "</h3>" +
           '<ul class="inv-meta">' + metaItems.join("") + "</ul>" +
           badgeRow +
           '<p class="inv-price">' + money(row.Price) + "</p>" +

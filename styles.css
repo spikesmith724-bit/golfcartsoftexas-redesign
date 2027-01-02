@@ -840,6 +840,43 @@ header .brand strong{font-family:'Exo 2',sans-serif!important;font-weight:900!im
 @media(max-width:900px){.inv-share{min-height:40px}.inv-share-toast{bottom:88px}}
 @media(print){.inv-share,.inv-share-toast{display:none}}
 
+/* Individual cart pages and golf cart guides */
+.inv-detail-link{color:inherit;text-decoration:none}.inv-detail-link:hover{text-decoration:underline}
+.cart-detail{padding-top:40px}
+.cart-breadcrumb{font-size:.92rem;color:var(--muted);margin-bottom:28px}
+.cart-detail-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:start}
+.cart-detail-grid>div{min-width:0}
+.cart-main-photo img{display:block;width:100%;height:auto;max-height:680px;object-fit:contain;background:var(--alt);border-radius:var(--r)}
+.cart-more-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.cart-more-photos img,.cart-related-card>img,.cart-related-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.cart-detail-price{font-family:'Exo 2',sans-serif;font-size:2.3rem;font-weight:900;font-style:italic;color:var(--ink)}
+.cart-specs{margin:24px 0;border-top:1px solid var(--line)}
+.cart-specs>div{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}
+.cart-specs dt{font-weight:600}.cart-specs dd{margin:0}
+.cart-detail-actions{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0}
+.cart-text-link,.guide-prose a,.cart-index a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.cart-related{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:24px}
+.cart-related-card{display:block;background:#fff;color:var(--ink);text-decoration:none;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.cart-live-note{padding:16px;background:#fff3cd;border-radius:10px}
+.cart-index{border:1px solid var(--line);padding:20px 24px;border-radius:var(--r)}
+.cart-index summary{cursor:pointer;font-weight:700}
+.cart-index ul{columns:3;padding-left:22px;margin:18px 0 0}
+.cart-index li{break-inside:avoid;margin-bottom:8px}
+.footer-guides{border-top:1px solid rgba(255,255,255,.15);margin-top:34px;padding:26px 22px 8px}
+.footer-guides h4{margin:0 0 12px}
+.footer-guides ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px 28px}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:24px}
+.guide-card{display:block;padding:24px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:var(--r);text-decoration:none}
+.guide-card h3{margin:0 0 10px;font-size:1.25rem}.guide-card p{margin:0;color:var(--muted)}.guide-card:hover{border-color:var(--ink)}
+.guide-prose{font-size:1.05rem;line-height:1.7}
+.guide-prose h2{margin-top:1.7em}.guide-prose li{margin-bottom:.55em}.guide-prose ol{padding-left:22px}
+.guide-table{overflow-x:auto;margin:26px 0}.guide-table table{width:100%;border-collapse:collapse;min-width:560px;font-size:.96rem;line-height:1.5}
+.guide-table th,.guide-table td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}
+.guide-table thead th{background:var(--ink);color:#fff}
+.guide-note{padding:18px 22px;background:var(--alt);border-left:4px solid var(--lime);margin:26px 0}
+@media(max-width:800px){.cart-detail-grid{grid-template-columns:1fr;gap:28px}.cart-related{grid-template-columns:1fr 1fr}.cart-index ul{columns:1}}
+@media(max-width:480px){.cart-related{grid-template-columns:1fr}}
+
 /* Performance: <picture> wrappers must not affect layout */
 picture{display:contents}picture>source{display:none}
 
