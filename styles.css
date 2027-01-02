@@ -1026,6 +1026,24 @@ html.ny-on.ny-dismissed .ny-banner{display:none}
  html body header.site-header:not(.home-header) .hdr .brand strong{font-size:1.5rem!important;white-space:nowrap!important}
 }
 
+/* Transparent mascot; retain padding to preserve the existing layout */
+.home-hero .hero-art::before {
+ content:"";
+ position:absolute;
+ inset:-12% -10%;
+ background:radial-gradient(ellipse,rgba(8,12,10,.52) 0%,rgba(8,12,10,.30) 45%,transparent 72%);
+ pointer-events:none;
+ z-index:0;
+}
+.home-hero .hero-logo {
+ position:relative;
+ z-index:1;
+ background:transparent;
+ box-shadow:none;
+ filter:drop-shadow(0 0 10px rgba(190,235,145,.23)) drop-shadow(0 14px 18px rgba(0,0,0,.75));
+}
+.home-hero .hero-art .hero-badge { z-index:2; }
+
 /* Performance: <picture> wrappers must not affect layout */
 picture{display:contents}picture>source{display:none}
 
