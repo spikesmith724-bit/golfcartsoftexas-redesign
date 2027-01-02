@@ -825,6 +825,21 @@ header .brand strong{font-family:'Exo 2',sans-serif!important;font-weight:900!im
  .review-actions .btn{width:100%;text-align:center}
 }
 
+/* Individual cart links and sharing */
+.inv-card.is-linked{outline:3px solid var(--lime);outline-offset:3px;box-shadow:0 0 0 8px rgba(124,194,66,.18),var(--shadow-lg)}
+.inv-card[tabindex="-1"]:focus,.inv-link-note:focus{outline:3px solid var(--lime);outline-offset:3px}
+.inv-card:not(.is-linked)[tabindex="-1"]:focus,.inv-link-note:focus{outline:none}
+.inv-share{position:absolute;right:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 12px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(20,24,29,.84);color:#fff;font:600 .78rem/1 Inter,system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.inv-share:hover{background:var(--ink);border-color:var(--lime)}
+.inv-share:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.inv-share svg{flex:none}
+.inv-link-note{margin:0 0 18px;padding:14px 18px;border:1px solid #d4e7c4;border-left:4px solid var(--lime);border-radius:12px;background:#eef5e8;color:#2d4a17;font-weight:600;line-height:1.4}
+.inv-share-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:120;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;width:max-content;max-width:calc(100% - 32px);padding:12px 18px;border-radius:12px;background:var(--ink);color:#fff;box-shadow:var(--shadow-lg);font:600 .9rem/1.3 Inter,system-ui,sans-serif}
+.inv-share-toast input{width:min(320px,75vw);padding:8px;border:0;border-radius:6px;font-size:16px}
+.inv-share-toast button{border:1px solid rgba(255,255,255,.4);border-radius:6px;background:transparent;color:#fff;padding:7px 10px;cursor:pointer}
+@media(max-width:900px){.inv-share{min-height:40px}.inv-share-toast{bottom:88px}}
+@media(print){.inv-share,.inv-share-toast{display:none}}
+
 /* Performance: <picture> wrappers must not affect layout */
 picture{display:contents}picture>source{display:none}
 

@@ -287,6 +287,260 @@
     }
   }
 
+  var gscTrendData = null;
+  var gscResizeTimer = null;
+
+  function gscDayNumber(d) {
+    return Math.round(Date.parse(String(d).slice(0, 10) + "T00:00:00Z") / 86400000);
+  }
+  function gscDateFromNumber(n) {
+    return new Date(n * 86400000).toISOString().slice(0, 10);
+  }
+  function gscDateLabel(d) {
+    return new Date(String(d).slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  }
+  function gscCurrentDates() {
+    return ["America/Los_Angeles", "America/Chicago"].map(function (tz) {
+      var parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+      var p = {};
+      parts.forEach(function (x) { p[x.type] = x.value; });
+      return p.year + "-" + p.month + "-" + p.day;
+    });
+  }
+  function gscAggregate(rows) {
+    var clicks = 0, impressions = 0, weighted = 0;
+    rows.forEach(function (r) {
+      clicks += Number(r.clicks || 0);
+      impressions += Number(r.impressions || 0);
+      weighted += Number(r.position || 0) * Number(r.impressions || 0);
+    });
+    return {
+      clicks: clicks,
+      impressions: impressions,
+      ctr: impressions ? clicks / impressions * 100 : 0,
+      position: impressions ? weighted / impressions : null
+    };
+  }
+
+  function gscChart(container, rows, kind) {
+    if (!container) return;
+    var width = Math.max(240, Math.floor(container.clientWidth || 320));
+    var height = 210, left = 35, right = 18, top = 22, bottom = 32;
+    var plotW = width - left - right, plotH = height - top - bottom;
+    var first = gscDayNumber(rows[0].date), last = gscDayNumber(rows[rows.length - 1].date);
+    var span = Math.max(1, last - first);
+    var isClicks = kind === "clicks";
+    var x = function (r) {
+      return left + (last === first ? plotW / 2 : (gscDayNumber(r.date) - first) / span * (plotW - 24) + 12);
+    };
+    var positions = rows.filter(function (r) { return Number(r.impressions) > 0; }).map(function (r) { return Number(r.position); });
+    var min = 0, max = 1;
+    if (isClicks) {
+      var peak = Math.max.apply(null, rows.map(function (r) { return Number(r.clicks || 0); }).concat([1]));
+      var step = Math.max(1, Math.ceil(peak / 4));
+      max = step * 4;
+    } else {
+      min = positions.length ? Math.max(1, Math.floor(Math.min.apply(null, positions) - 1)) : 1;
+      max = positions.length ? Math.max(min + 1, Math.ceil(Math.max.apply(null, positions) + 1)) : 10;
+    }
+    var y = function (v) {
+      return isClicks ? top + plotH - v / max * plotH : top + (v - min) / (max - min) * plotH;
+    };
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="' + (isClicks ? "Daily Google Search clicks" : "Daily average Google position; higher on the chart is better") + '">';
+    for (var i = 0; i <= 4; i++) {
+      var tick = isClicks ? max * i / 4 : min + (max - min) * i / 4;
+      var ty = y(tick);
+      svg += '<line x1="' + left + '" x2="' + (width-right) + '" y1="' + ty + '" y2="' + ty + '" stroke="rgba(255,255,255,.11)"/>';
+      svg += '<text x="' + (left-7) + '" y="' + (ty+4) + '" text-anchor="end" fill="#9aa9bf" font-size="11">' + (isClicks ? fmtNum(tick) : Number(tick.toFixed(1))) + '</text>';
+    }
+    var current = gscCurrentDates();
+    if (isClicks) {
+      var bw = Math.min(44, Math.max(2, plotW / Math.max(1, last-first+1) * .55));
+      rows.forEach(function (r) {
+        var cx = x(r), cy = y(Number(r.clicks || 0));
+        var partial = current.indexOf(r.date) !== -1;
+        svg += '<rect x="' + (cx-bw/2) + '" y="' + cy + '" width="' + bw + '" height="' + Math.max(1, top+plotH-cy) + '" rx="3" fill="#9ae619"' + (partial ? ' fill-opacity=".55" stroke="#9ae619" stroke-dasharray="3 2"' : '') + '><title>' + esc(gscDateLabel(r.date) + ": " + fmtNum(r.clicks) + " clicks" + (partial ? " (partial)" : "")) + '</title></rect>';
+        if (rows.length <= 14) svg += '<text x="' + cx + '" y="' + (cy-6) + '" text-anchor="middle" fill="#eef3fa" font-size="11" font-weight="700">' + fmtNum(r.clicks) + '</text>';
+      });
+    } else {
+      var pr = rows.filter(function (r) { return Number(r.impressions) > 0; });
+      var points = pr.map(function (r) { return x(r) + "," + y(Number(r.position)); }).join(" ");
+      svg += '<polyline points="' + points + '" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+      pr.forEach(function (r) {
+        svg += '<circle cx="' + x(r) + '" cy="' + y(Number(r.position)) + '" r="4" fill="#38bdf8"><title>' + esc(gscDateLabel(r.date) + ": average position " + Number(r.position).toFixed(1)) + '</title></circle>';
+        if (rows.length <= 14) svg += '<text x="' + x(r) + '" y="' + (y(Number(r.position))-10) + '" text-anchor="middle" fill="#eef3fa" font-size="11" font-weight="700">' + Number(r.position).toFixed(1) + '</text>';
+      });
+    }
+    var maxLabels = width < 420 ? 4 : 7;
+    var labelRows = [];
+    if (rows.length <= maxLabels) labelRows = rows;
+    else {
+      for (var j=0; j<maxLabels; j++) labelRows.push(rows[Math.round(j*(rows.length-1)/(maxLabels-1))]);
+    }
+    labelRows.forEach(function (r, i) {
+      var anchor = rows.length > 1 && i === 0 ? "start" : rows.length > 1 && i === labelRows.length-1 ? "end" : "middle";
+      var lx = x(r);
+      if (anchor === "start") lx = Math.max(left, lx-12);
+      if (anchor === "end") lx = Math.min(width-4, lx+12);
+      svg += '<text x="' + lx + '" y="' + (height-9) + '" text-anchor="' + anchor + '" fill="#9aa9bf" font-size="11">' + esc(gscDateLabel(r.date)) + '</text>';
+    });
+    container.innerHTML = svg + "</svg>";
+  }
+
+  function drawGscCharts() {
+    if (!gscTrendData || !gscTrendData.length) return;
+    var last = gscDayNumber(gscTrendData[gscTrendData.length-1].date);
+    var rows = gscTrendData.filter(function (r) { return gscDayNumber(r.date) > last-30; });
+    gscChart($("gscClicksChart"), rows, "clicks");
+    gscChart($("gscPositionChart"), rows, "position");
+  }
+
+  function renderGscTrend(data) {
+    var el = $("gscTrendContent");
+    if (!el) return;
+    var rows = (data && Array.isArray(data.daily_totals) ? data.daily_totals : []).map(function (r) {
+      return { date: String(r.date).slice(0,10), clicks: Number(r.clicks||0), impressions: Number(r.impressions||0), ctr: Number(r.ctr||0), position: Number(r.position||0) };
+    }).filter(function (r) { return r.date >= "2026-12-29"; }).sort(function (a,b) { return a.date.localeCompare(b.date); });
+    gscTrendData = rows;
+    if (!rows.length) {
+      el.innerHTML = '<p class="traffic-error">No daily Google Search totals yet.</p>';
+      return;
+    }
+    var current = gscCurrentDates();
+    var partial = function (r) { return current.indexOf(r.date) !== -1; };
+    var start = gscDayNumber("2026-12-29");
+    var end = gscDayNumber(rows[rows.length-1].date);
+    var weekly = end - start + 1 >= 14;
+    var before, after, beforeLabel, afterLabel;
+    if (weekly) {
+      before = rows.filter(function (r) { var n=gscDayNumber(r.date); return n>=start && n<=start+6; });
+      after = rows.filter(function (r) { var n=gscDayNumber(r.date); return n>=end-6 && n<=end; });
+      beforeLabel = "First week (" + gscDateLabel(gscDateFromNumber(start)) + "–" + gscDateLabel(gscDateFromNumber(start+6)) + ")";
+      afterLabel = "Latest week (" + gscDateLabel(gscDateFromNumber(end-6)) + "–" + gscDateLabel(gscDateFromNumber(end)) + ")";
+    } else {
+      before = [rows[0]];
+      after = [rows[rows.length-1]];
+      beforeLabel = "First day (" + gscDateLabel(rows[0].date) + ")";
+      afterLabel = "Latest day (" + gscDateLabel(rows[rows.length-1].date) + ")";
+    }
+    var a = gscAggregate(before), b = gscAggregate(after);
+    var metrics = [
+      { key:"clicks", label:"Clicks" },
+      { key:"impressions", label:"Times shown" },
+      { key:"ctr", label:"CTR" },
+      { key:"position", label:"Avg position" }
+    ];
+    var format = function (key,v) {
+      if (v == null) return "—";
+      if (key === "ctr") return Number(v).toFixed(1) + "%";
+      if (key === "position") return Number(v).toFixed(1);
+      return fmtNum(v);
+    };
+    var rounded = function (key,v) {
+      return key === "ctr" || key === "position" ? Number(Number(v).toFixed(1)) : Number(v);
+    };
+    var comparison = metrics.map(function (m) {
+      var av=a[m.key], bv=b[m.key], change="", cls="neutral", symbol="→";
+      if (av == null || bv == null) {
+        change="—";
+      } else {
+        var diff=rounded(m.key,bv)-rounded(m.key,av);
+        if (diff>0) symbol="↑";
+        else if (diff<0) symbol="↓";
+        if (diff!==0) cls=((m.key==="position" ? diff<0 : diff>0) ? "good" : "bad");
+        change=symbol + " " + (m.key==="ctr" ? Math.abs(diff).toFixed(1)+" pts" : m.key==="position" ? Math.abs(diff).toFixed(1) : fmtNum(Math.abs(diff)));
+      }
+      return '<tr><th scope="row">' + m.label + '</th><td>' + format(m.key,av) + '</td><td>' + format(m.key,bv) + '</td><td class="trend-' + cls + '">' + change + '</td></tr>';
+    }).join("");
+
+    var daily=rows.slice().reverse().map(function (r) {
+      return '<tr><th scope="row"><time datetime="' + esc(r.date) + '">' + esc(gscDateLabel(r.date)) + '</time>' +
+        (partial(r) ? '<span class="gsc-partial">partial</span>' : '') + '</th>' +
+        '<td>' + fmtNum(r.clicks) + '</td><td>' + fmtNum(r.impressions) + '</td>' +
+        '<td>' + (r.impressions ? (r.clicks/r.impressions*100).toFixed(1) : "0.0") + '%</td>' +
+        '<td>' + (r.impressions ? r.position.toFixed(1) : "—") + '</td></tr>';
+    }).join("");
+
+    el.innerHTML =
+      '<section class="report-card gsc-block" id="gscComparison"><h3>Since tracking started (Dec 29, 2026)</h3>' +
+        '<table class="admin-trend-table"><thead><tr><th scope="col">Metric</th><th scope="col">' + esc(beforeLabel) + '</th><th scope="col">' + esc(afterLabel) + '</th><th scope="col">Change</th></tr></thead><tbody>' + comparison + '</tbody></table>' +
+        '<p class="muted trend-help">Green means improving; red means declining. A lower position number is better.' +
+        (weekly ? '' : ' Showing first day vs latest day until two full, separate weeks are available; then this compares the first week with the latest week.') +
+        (after.some(partial) ? ' The latest period includes a partial day.' : '') + '</p>' +
+      '</section>' +
+      '<div class="report-grid gsc-block">' +
+        '<section class="report-card"><h3>Daily clicks</h3><div class="gsc-chart" id="gscClicksChart"></div><p class="muted trend-help">Last 30 days of recorded data. A lighter bar marks a partial day.</p></section>' +
+        '<section class="report-card"><h3>Average position</h3><div class="gsc-chart" id="gscPositionChart"></div><p class="muted trend-help">Higher on this chart means a better Google ranking.</p></section>' +
+      '</div>' +
+      '<section class="report-card gsc-block"><h3>Day by day</h3><div class="gsc-table-scroll"><table class="admin-trend-table gsc-daily-table"><colgroup><col class="gsc-date-col"><col><col><col><col></colgroup><thead><tr><th scope="col">Date</th><th scope="col">Clicks</th><th scope="col">Times shown<span class="gsc-header-sub">impressions</span></th><th scope="col">CTR</th><th scope="col">Avg position</th></tr></thead><tbody>' + daily + '</tbody></table></div><p class="muted trend-help">Google Search Console dates use Pacific Time. Recent data may change.</p></section>';
+    drawGscCharts();
+  }
+
+  var visitorPeriod = "d7";
+  var visitorRequest = 0;
+  function renderVisitorSources(data) {
+    var el=$("visitorSourcesContent");
+    if (!el) return;
+    var total=Number(data && data.visitors || 0);
+    function list(items) {
+      return '<div class="visitor-list">' + (items || []).map(function (item) {
+        var n=Number(item.visitors||0);
+        var pct=total ? n/total*100 : 0;
+        return '<div class="visitor-item"><div class="visitor-label"><span>' + esc(item.name) + '</span><span><strong>' + fmtNum(n) + '</strong> · ' + Math.round(pct) + '%</span></div><div class="visitor-track"><div style="width:' + pct.toFixed(1) + '%"></div></div></div>';
+      }).join("") + '</div>';
+    }
+    el.innerHTML = '<p class="visitor-total"><strong>' + fmtNum(total) + '</strong> unique visitors</p>' +
+      '<div class="visitor-groups"><div><h3>By source</h3>' + list(data && data.sources) + '</div>' +
+      '<div><h3>By device</h3>' + list(data && data.devices) + '</div></div>' +
+      '<p class="muted trend-help">Each visitor is counted once. Source is the first known referral in the selected period; visits with no identifiable referral are Direct/other.</p>';
+  }
+  function loadVisitorSources() {
+    var request=++visitorRequest;
+    return rpc("admin_visitor_sources_report", { period: visitorPeriod }).then(function (data) {
+      if (request===visitorRequest) renderVisitorSources(data);
+    }).catch(function (e) {
+      if (request!==visitorRequest) return;
+      var el=$("visitorSourcesContent");
+      if (el) el.innerHTML='<div class="traffic-error">Could not load visitor sources: ' + esc(e.message) + '</div>';
+      throw e;
+    });
+  }
+  if ($("visitorSourcesToggle")) {
+    $("visitorSourcesToggle").addEventListener("click",function (e) {
+      var btn=e.target.closest("button[data-visitor-period]");
+      if (!btn) return;
+      visitorPeriod=btn.getAttribute("data-visitor-period");
+      $("visitorSourcesToggle").querySelectorAll("button").forEach(function (b) {
+        var active=b===btn;
+        b.classList.toggle("is-active",active);
+        b.setAttribute("aria-pressed",String(active));
+      });
+      $("visitorSourcesContent").innerHTML='<p class="muted">Loading visitor sources…</p>';
+      loadVisitorSources().catch(function () {});
+    });
+  }
+  var gscLastWidth=window.innerWidth;
+  window.addEventListener("resize",function () {
+    clearTimeout(gscResizeTimer);
+    gscResizeTimer=setTimeout(function () {
+      if (gscLastWidth!==window.innerWidth) {
+        gscLastWidth=window.innerWidth;
+        if (!document.getElementById("gscClicksChart")) return;
+        if (document.getElementById("gscClicksChart").clientWidth) drawGscCharts();
+      }
+    },150);
+  });
+  document.addEventListener("gct:reports-open",function () { setTimeout(function () {
+    var chart=$("gscClicksChart");
+    if (chart && chart.clientWidth) drawGscCharts();
+  },0); });
+  document.addEventListener("gct:admin-logout",function () {
+    visitorRequest++;
+    gscTrendData=null;
+    if ($("gscTrendContent")) $("gscTrendContent").innerHTML="";
+    if ($("visitorSourcesContent")) $("visitorSourcesContent").innerHTML="";
+  });
+
   /* ---- 5. Facebook & Instagram ---- */
   function renderSocial(data) {
     var listEl = $("socialPostsList");
@@ -412,11 +666,19 @@
       {
         label: "Google search",
         run: function () { return rpc("admin_gsc_report", { days_back: 90 }); },
-        ok: renderGsc,
+        ok: function (d) { renderGsc(d); renderGscTrend(d); },
         fail: function (e) {
+          var trend = $("gscTrendContent");
+          if (trend) trend.innerHTML = '<div class="traffic-error">Could not load Google Search trend: ' + esc(e.message) + '</div>';
           var q = $("gscQueries");
           if (q) q.innerHTML = '<div class="traffic-error">Could not load Google Search data: ' + esc(e.message) + '</div>';
         }
+      },
+      {
+        label: "Visitor sources",
+        run: loadVisitorSources,
+        ok: function () {},
+        fail: function () {}
       },
       {
         label: "Social posts",

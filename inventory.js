@@ -244,6 +244,41 @@
     });
   }
 
+  function slugify(v) {
+    var text = v == null ? "" : String(v).trim();
+    if (text.normalize) text = text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+    return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function shortId(id) {
+    var v = String(id == null ? "" : id).trim().toLowerCase();
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v)) return v.slice(0, 8);
+    return slugify(v);
+  }
+
+  function cartSlug(row) {
+    var clean = function (v) { return v == null ? "" : String(v).trim(); };
+    var brand = clean(row.Brand), model = clean(row.Model), color = clean(row.Color);
+    if (brand && slugify(model).indexOf(slugify(brand) + "-") === 0) brand = "";
+    var parts = [clean(row.Year), brand, model];
+    if (color && slugify(color) && ("-" + slugify(parts.join(" ")) + "-").indexOf("-" + slugify(color) + "-") === -1) parts.push(color);
+    var name = slugify(parts.filter(Boolean).join(" ")) || "golf-cart";
+    return name + "-" + shortId(row.id);
+  }
+
+  function cartShareUrl(row) {
+    var slug = cartSlug(row);
+    var pages = Array.isArray(window.GCT_CART_PAGES) ? window.GCT_CART_PAGES : [];
+    if (pages.indexOf(slug) !== -1) return "https://golfcartsoftexas.com/cart/" + slug + "/";
+    return "https://golfcartsoftexas.com/current-inventory/#cart-" + slug;
+  }
+
+  var deepReady = false;
+  var highlightedId = null;
+  var highlightTimer = null;
+  var deepMoves = 0;
+  var userInterrupted = false;
+
   function card(row) {
     var title = [row.Year, row.Brand, row.Model].filter(Boolean).join(" ");
     var interest = encodeURIComponent(title);
@@ -262,12 +297,20 @@
     if (row.Seats) metaItems.push("<li>" + esc(row.Seats) + " seats</li>");
     if (row.Location) metaItems.push("<li>" + esc(row.Location) + "</li>");
     var yearHtml = row.Year ? ' <span class="inv-year">' + esc(row.Year) + "</span>" : "";
+    var share = "";
+    if (row.id) {
+      share = '<button type="button" class="inv-share" data-cart-share="' + esc(row.id) + '" aria-label="Share ' + esc(title) + '">' +
+        '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"></path></svg>' +
+        '<span>Share</span></button>';
+    }
+    var highlighted = highlightedId && String(row.id) === highlightedId ? " is-linked" : "";
     return (
-      '<article class="inv-card' + holdClass + '"' + (row.id ? ' data-cart-id="' + esc(row.id) + '" data-cart-label="' + esc(title) + '"' : '') + '>' +
+      '<article class="inv-card' + holdClass + highlighted + '"' + (row.id ? ' data-cart-id="' + esc(row.id) + '" data-cart-label="' + esc(title) + '"' : '') + '>' +
         '<div class="inv-photo">' +
           '<img loading="lazy" src="' + esc(photoSrc(row.Photo)) + '" alt="' + esc(title) + '">' +
           '<span class="inv-status is-' + esc(statusClass) + '">' + esc(status) + "</span>" +
           condBadge +
+          share +
         "</div>" +
         '<div class="inv-body">' +
           '<p class="eyebrow">' + esc(row.Brand || "Custom Build") + "</p>" +
@@ -347,22 +390,237 @@
     });
   }
 
+  function requestedCart() {
+    var hash = location.hash || "";
+    var value = "";
+    if (/^#cart-/i.test(hash)) value = hash.slice(6);
+    else {
+      try {
+        var q = new URLSearchParams(location.search).get("cart");
+        if (q) value = q.replace(/^cart-/i, "");
+      } catch (e) {}
+    }
+    if (!value) return /^#cart-/i.test(hash) ? "missing" : "";
+    try { value = decodeURIComponent(value); } catch (e) {}
+    return value.trim().toLowerCase();
+  }
+
+  function findLinkedCart(value) {
+    var i, row;
+    for (i = 0; i < INVENTORY.length; i++) {
+      row = INVENTORY[i];
+      if (row.id && (cartSlug(row) === value || String(row.id).toLowerCase() === value || shortId(row.id) === value)) return row;
+    }
+    var matches = INVENTORY.filter(function (r) {
+      return r.id && shortId(r.id) && value.endsWith && value.length > shortId(r.id).length &&
+        value.slice(-(shortId(r.id).length + 1)) === "-" + shortId(r.id);
+    });
+    if (matches.length === 1) return matches[0];
+
+    // The sheet and built-in fallback lists have no database IDs.
+    if (window.GCT_INVENTORY_SOURCE !== "supabase") {
+      matches = INVENTORY.filter(function (r) {
+        if (r.id) return false;
+        var copy = {};
+        for (var k in r) copy[k] = r[k];
+        copy.id = "x";
+        var descriptive = cartSlug(copy).slice(0, -2);
+        return value === descriptive || value.indexOf(descriptive + "-") === 0;
+      });
+      if (matches.length === 1) return matches[0];
+    }
+    return null;
+  }
+
+  function scrollBelowHeader(el) {
+    if (!el) return;
+    var header = document.querySelector(".site-header");
+    var offset = 16;
+    if (header) {
+      var pos = getComputedStyle(header).position;
+      if (pos === "sticky" || pos === "fixed") offset += header.getBoundingClientRect().height;
+    }
+    var top = Math.max(0, window.pageYOffset + el.getBoundingClientRect().top - offset);
+    var root = document.documentElement;
+    var old = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, top);
+    root.style.scrollBehavior = old;
+  }
+
+  function linkedCard(row) {
+    var cards = grid.querySelectorAll(".inv-card");
+    var rows = visibleRows();
+    var index = rows.indexOf(row);
+    return index >= 0 ? cards[index] : null;
+  }
+
+  function openLinkedCart() {
+    if (!deepReady) return;
+    var value = requestedCart();
+    var note = document.getElementById("invLinkNote");
+    if (note) note.remove();
+    clearTimeout(highlightTimer);
+    highlightedId = null;
+    Array.prototype.forEach.call(grid.querySelectorAll(".inv-card.is-linked"), function (el) {
+      el.classList.remove("is-linked");
+    });
+    var move = ++deepMoves;
+    if (!value) return;
+    userInterrupted = false;
+
+    var row = findLinkedCart(value);
+    var target;
+    if (!row || String(row.Status).toLowerCase() === "sold") {
+      Array.prototype.forEach.call(form.elements, function (el) {
+        if (el.tagName === "SELECT") el.value = "";
+      });
+      render();
+      note = document.createElement("p");
+      note.id = "invLinkNote";
+      note.className = "inv-link-note";
+      note.setAttribute("role", "status");
+      note.textContent = window.GCT_INVENTORY_SOURCE === "supabase"
+        ? "That cart just sold — here's what's on the lot now"
+        : "We couldn't open that cart link right now — here's what's on the lot now";
+      grid.parentNode.insertBefore(note, grid);
+      target = note;
+    } else {
+      if (visibleRows().indexOf(row) === -1) {
+        Array.prototype.forEach.call(form.elements, function (el) {
+          if (el.tagName === "SELECT") el.value = "";
+        });
+        render();
+      }
+      target = linkedCard(row);
+      if (target) {
+        highlightedId = row.id ? String(row.id) : null;
+        target.classList.add("is-linked");
+        highlightTimer = setTimeout(function () {
+          highlightedId = null;
+          Array.prototype.forEach.call(grid.querySelectorAll(".inv-card.is-linked"), function (el) {
+            el.classList.remove("is-linked");
+          });
+        }, 3200);
+      }
+    }
+    if (target) {
+      if (!target.hasAttribute("tabindex")) {
+        target.setAttribute("tabindex", "-1");
+        target.addEventListener("blur", function () { target.removeAttribute("tabindex"); }, { once: true });
+      }
+      try { target.focus({ preventScroll: true }); } catch (e) {}
+      scrollBelowHeader(target);
+      [350, 1200].forEach(function (delay) {
+        setTimeout(function () {
+          if (move !== deepMoves || userInterrupted) return;
+          var current = note && document.body.contains(note) ? note : (row ? linkedCard(row) : null);
+          if (current) scrollBelowHeader(current);
+        }, delay);
+      });
+    }
+  }
+
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach(function (type) {
+    window.addEventListener(type, function () { userInterrupted = true; }, { passive: true });
+  });
+  window.addEventListener("hashchange", function () {
+    if (deepReady) openLinkedCart();
+  });
+
+  var shareToast = null;
+  function showShareToast(message, url) {
+    if (shareToast) shareToast.remove();
+    shareToast = document.createElement("div");
+    shareToast.className = "inv-share-toast";
+    shareToast.setAttribute("role", "status");
+    var msg = document.createElement("span");
+    msg.textContent = message;
+    shareToast.appendChild(msg);
+    var current = shareToast;
+    if (url) {
+      var input = document.createElement("input");
+      input.type = "text";
+      input.readOnly = true;
+      input.value = url;
+      input.setAttribute("aria-label", "Cart link");
+      shareToast.appendChild(input);
+      var close = document.createElement("button");
+      close.type = "button";
+      close.textContent = "Close";
+      close.addEventListener("click", function () { current.remove(); });
+      shareToast.appendChild(close);
+    }
+    document.body.appendChild(shareToast);
+    if (!url) setTimeout(function () { current.remove(); }, 2200);
+    else {
+      var field = shareToast.querySelector("input");
+      field.focus();
+      field.select();
+    }
+  }
+
+  function copyCartLink(url) {
+    function legacyCopy() {
+      var area = document.createElement("textarea");
+      area.value = url;
+      area.setAttribute("readonly", "");
+      area.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      area.remove();
+      if (ok) showShareToast("Link copied");
+      else showShareToast("Copy this link", url);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { showShareToast("Link copied"); }, legacyCopy);
+    } else legacyCopy();
+  }
+
+  grid.addEventListener("click", function (e) {
+    var button = e.target && e.target.closest ? e.target.closest("button[data-cart-share]") : null;
+    if (!button) return;
+    var id = button.getAttribute("data-cart-share");
+    var row = INVENTORY.filter(function (r) { return r.id && String(r.id) === id; })[0];
+    if (!row) return;
+    var url = cartShareUrl(row);
+    var touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (touch && navigator.share) {
+      navigator.share({
+        title: [row.Year, row.Brand, row.Model].filter(Boolean).join(" "),
+        url: url
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        copyCartLink(url);
+      });
+    } else copyCartLink(url);
+  });
+
   form.addEventListener("change", render);
+  form.addEventListener("submit", function () { userInterrupted = true; });
   form.addEventListener("reset", function () {
     setTimeout(render, 0);
   });
 
+  function applyLiveData(rows, source) {
+    applyData(rows, source);
+    deepReady = true;
+    openLinkedCart();
+  }
+
   // Show the fallback immediately, then replace with Supabase (or Sheet CSV fallback).
   applyData(FALLBACK, "fallback");
   loadFromSupabase().then(function (rows) {
-    applyData(rows, "supabase");
+    applyLiveData(rows, "supabase");
   }).catch(function (supaErr) {
     console.warn("Supabase inventory unavailable, falling back to Google Sheet.", supaErr);
     loadFromSheet().then(function (rows) {
-      applyData(rows, "sheet");
+      applyLiveData(rows, "sheet");
     }).catch(function (sheetErr) {
       console.warn("Inventory sheet unavailable, using built-in list.", sheetErr);
-      applyData(FALLBACK, "fallback");
+      applyLiveData(FALLBACK, "fallback");
     });
   });
 

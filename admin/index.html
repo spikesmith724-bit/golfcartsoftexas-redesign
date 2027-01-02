@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Dealer Admin Portal — Golf Carts of Texas</title>
   <link rel="icon" href="../img/gcot-logo-footer.png?v=2">
-  <link rel="stylesheet" href="admin.css?v=0b7b3cdf6ddc">
+  <link rel="stylesheet" href="admin.css?v=d12841303558">
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -315,6 +315,7 @@
           </div>
         </div>
         <div class="kpi-grid mon-kpis-4" id="gscKpis"></div>
+        <p class="gsc-explainer">CTR = % of people who clicked after seeing the site in Google. Position = average spot in Google results (1–10 is page 1).</p>
         <div class="report-grid">
           <section class="report-card">
             <h3>Top Search Terms</h3>
@@ -325,6 +326,26 @@
             <div id="gscPages" class="bar-list" aria-live="polite"><p class="muted">Loading top pages…</p></div>
           </section>
         </div>
+
+        <div class="traffic-head" id="gscTrendHead">
+          <div>
+            <h2 class="chrome-heading">GOOGLE SEARCH TREND</h2>
+            <p class="muted">Daily totals for the whole site since Dec 29, 2026, including searches Google doesn't list individually.</p>
+          </div>
+        </div>
+        <div id="gscTrendContent"><p class="muted">Loading Google Search trend…</p></div>
+
+        <section class="report-card visitor-sources" id="visitorSources" aria-labelledby="visitorSourcesTitle">
+          <div class="visitor-head">
+            <h2 class="chrome-heading" id="visitorSourcesTitle">WHERE VISITORS COME FROM</h2>
+            <div class="seg" id="visitorSourcesToggle" role="group" aria-label="Visitor date range">
+              <button type="button" class="seg-btn is-active" data-visitor-period="d7" aria-pressed="true">7d</button>
+              <button type="button" class="seg-btn" data-visitor-period="d30" aria-pressed="false">30d</button>
+              <button type="button" class="seg-btn" data-visitor-period="all" aria-pressed="false">All</button>
+            </div>
+          </div>
+          <div id="visitorSourcesContent" aria-live="polite"><p class="muted">Loading visitor sources…</p></div>
+        </section>
 
         <!-- FACEBOOK & INSTAGRAM -->
         <div class="traffic-head" id="socialHead">
@@ -498,6 +519,6 @@
   <script src="../supabase-config.js"></script>
   <script src="admin.js?v=bacb52596431"></script>
   <script src="printful-sales.js?v=7d822249b73a"></script>
-  <script src="monitoring.js?v=10afe1253f36"></script>
+  <script src="monitoring.js?v=d1010960d2a6"></script>
 </body>
 </html>

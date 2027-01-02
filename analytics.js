@@ -59,6 +59,12 @@
       } catch (e) {}
     }
 
+    try {
+      var sharedRef = sessionStorage.getItem('gct_share_ref');
+      sessionStorage.removeItem('gct_share_ref');
+      if (sharedRef && !ref) ref = String(sharedRef).replace(/^www\./, '').slice(0, 160);
+    } catch (e) {}
+
     function start() {
       send('page_views', { path: path, referrer: ref, visitor_id: vid, session_id: sid, device: device });
     }
