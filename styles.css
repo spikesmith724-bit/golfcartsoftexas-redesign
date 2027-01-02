@@ -1044,6 +1044,45 @@ html.ny-on.ny-dismissed .ny-banner{display:none}
 }
 .home-hero .hero-art .hero-badge { z-index:2; }
 
+/* Audit fixes (Jan 2027) */
+/* Form radios: circle beside its label, bigger tap targets */
+.contact-form label.radio{flex-direction:row;align-items:center;gap:10px;min-height:44px;padding:6px 10px 6px 4px;margin-right:8px;margin-top:2px;cursor:pointer;border-radius:10px}
+.contact-form label.radio:hover{background:rgba(124,194,66,.10)}
+.contact-form label.radio input[type=radio]{width:22px;height:22px;min-width:22px;min-height:22px;margin:0;padding:0;accent-color:#3f7a1c;cursor:pointer;flex:none}
+.contact-form fieldset.radio-set{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
+.contact-form fieldset.radio-set legend{margin-bottom:2px}
+
+/* Store hours */
+.store-hours{margin:4px 0 14px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--lime);border-radius:10px;background:#fff;max-width:320px}
+.store-hours-title{margin:0 0 6px;font-family:'Exo 2',sans-serif;font-style:italic;font-weight:900;font-size:1.05rem;color:var(--ink);text-transform:uppercase;letter-spacing:.04em}
+.store-hours ul{list-style:none;margin:0;padding:0}
+.store-hours li{display:flex;justify-content:space-between;gap:18px;font-size:.95rem;padding:2px 0}
+.store-hours li span:first-child{font-weight:600;color:var(--ink)}
+.footer-hours{line-height:1.7}
+
+/* Homepage brand jump bar */
+.brand-jump{position:sticky;top:var(--gct-header-h,113px);z-index:40;margin:22px 0 6px;padding:8px;border-radius:14px;background:linear-gradient(180deg,#1b2229 0%,#10151a 100%);border:1px solid rgba(182,242,125,.28);box-shadow:0 10px 28px rgba(10,14,18,.28),inset 0 1px 0 rgba(255,255,255,.06)}
+.brand-jump-track{display:flex;align-items:center;gap:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;padding:2px}
+.brand-jump-track::-webkit-scrollbar{display:none}
+.brand-jump-label{flex:none;padding:0 10px 0 6px;font-family:'Exo 2',sans-serif;font-style:italic;font-weight:900;font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;color:#b6f27d;white-space:nowrap}
+.brand-jump a{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#f1f4f6;text-decoration:none;font-weight:700;font-size:.92rem;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.brand-jump a:hover,.brand-jump a:focus-visible{background:rgba(182,242,125,.16);border-color:rgba(182,242,125,.7);color:#fff}
+.brand-jump a:focus-visible{outline:2px solid #b6f27d;outline-offset:2px}
+.brand-jump a.is-active{background:var(--lime);border-color:#9ad85f;color:#0b0f13;box-shadow:0 0 14px rgba(141,198,63,.45)}
+.brand-block{scroll-margin-top:calc(var(--gct-header-h,113px) + var(--gct-jump-h,58px) + 14px)}
+@media(max-width:700px){
+ .brand-jump{margin-left:-14px;margin-right:-14px;border-radius:12px;padding:6px}
+ .brand-jump-label{display:none}
+ .brand-jump a{min-height:40px;padding:7px 14px;font-size:.88rem}
+}
+
+/* Contrast: darker lime for green text and links on light backgrounds, darker Facebook blue */
+:root{--lime-d:#3f7a1c}
+.fb-btn{background:#166fe5}
+
+/* New Year banner button tap target */
+.ny-banner .ny-btn{min-height:32px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+
 /* Performance: <picture> wrappers must not affect layout */
 picture{display:contents}picture>source{display:none}
 

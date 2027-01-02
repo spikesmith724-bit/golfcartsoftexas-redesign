@@ -432,3 +432,58 @@ document.querySelectorAll(".fb-video").forEach(function(card){
 });
 
 })();
+
+/* Footer copyright year updates itself every January. */
+(function(){
+  var y = String(new Date().getFullYear());
+  var els = document.querySelectorAll('[data-copyright-year]');
+  for (var i = 0; i < els.length; i++) if (els[i].textContent !== y) els[i].textContent = y;
+})();
+
+/* Homepage brand jump bar: sit right under the sticky header, and mark the brand in view. */
+(function(){
+  var bar = document.querySelector('.brand-jump');
+  var header = document.querySelector('.site-header');
+  if (!bar || !header) return;
+  var root = document.documentElement;
+  function measure(){
+    var hh = Math.round(header.getBoundingClientRect().height);
+    root.style.setProperty('--gct-header-h', hh + 'px');
+    root.style.setProperty('--gct-jump-h', Math.round(bar.getBoundingClientRect().height) + 'px');
+  }
+  measure();
+  window.addEventListener('resize', measure);
+  window.addEventListener('load', measure);
+  if (window.ResizeObserver) { var ro = new ResizeObserver(measure); ro.observe(header); ro.observe(bar); }
+  var links = [].slice.call(bar.querySelectorAll('a[href^="#"]'));
+  var blocks = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); });
+  var track = bar.querySelector('.brand-jump-track');
+  var current = null;
+  function update(){
+    var line = header.getBoundingClientRect().height + bar.getBoundingClientRect().height + 24;
+    var idx = -1;
+    for (var i = 0; i < blocks.length; i++) {
+      if (blocks[i] && blocks[i].getBoundingClientRect().top <= line) idx = i;
+    }
+    var active = idx >= 0 ? links[idx] : null;
+    if (active === current) return;
+    if (current) { current.classList.remove('is-active'); current.removeAttribute('aria-current'); }
+    current = active;
+    if (current) {
+      current.classList.add('is-active');
+      current.setAttribute('aria-current', 'true');
+      if (track && track.scrollWidth > track.clientWidth) {
+        var l = current.offsetLeft, r = l + current.offsetWidth;
+        if (l < track.scrollLeft + 16) track.scrollLeft = Math.max(0, l - 16);
+        else if (r > track.scrollLeft + track.clientWidth - 16) track.scrollLeft = r - track.clientWidth + 16;
+      }
+    }
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function(){
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function(){ ticking = false; update(); });
+  }, {passive:true});
+  update();
+})();
