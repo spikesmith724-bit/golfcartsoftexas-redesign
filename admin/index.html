@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Dealer Admin Portal — Golf Carts of Texas</title>
   <link rel="icon" href="../img/gcot-logo-footer.png?v=2">
-  <link rel="stylesheet" href="admin.css?v=d12841303558">
+  <link rel="stylesheet" href="admin.css?v=7089cbed20e3">
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -78,7 +78,7 @@
           <picture><source type="image/avif" srcset="../img/opt/img-gcot-logo-footer-png-370.avif 370w" sizes="100vw"><source type="image/webp" srcset="../img/opt/img-gcot-logo-footer-png-370.webp 370w" sizes="100vw"><img src="../img/gcot-logo-footer.png?v=2" alt="Golf Carts of Texas" width="48" height="40" loading="lazy" decoding="async"></picture>
           <div>
             <div class="chrome-heading brand-title">GOLF CARTS OF TEXAS</div>
-            <div class="brand-sub">Dealer Admin · <span id="userEmailLabel"></span></div>
+            <div class="brand-sub"><span class="brand-role">Dealer Admin<span class="brand-sep"> · </span></span><span id="userEmailLabel"></span></div>
           </div>
         </div>
         <div class="header-actions">
@@ -516,6 +516,31 @@
     <option value="Galveston Shop"></option>
   </datalist>
 
+  <script>
+    (function () {
+      var bar = document.querySelector(".tab-bar");
+      var inner = bar && bar.querySelector(".tab-bar-inner");
+      if (!inner) return;
+      var mobile = window.matchMedia("(max-width: 679px), (max-width: 950px) and (max-height: 500px) and (pointer: coarse)");
+      function update() {
+        var left = mobile.matches && inner.scrollLeft > 1;
+        var right = mobile.matches && inner.scrollWidth - inner.clientWidth - inner.scrollLeft > 1;
+        if (bar.classList.contains("can-scroll-left") !== left) bar.classList.toggle("can-scroll-left", left);
+        if (bar.classList.contains("can-scroll-right") !== right) bar.classList.toggle("can-scroll-right", right);
+      }
+      inner.addEventListener("scroll", update, { passive: true });
+      inner.addEventListener("click", function (event) {
+        var tab = event.target.closest(".tab-btn");
+        if (mobile.matches && tab && window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
+        update();
+      });
+      window.addEventListener("resize", update);
+      window.addEventListener("load", update);
+      if (window.ResizeObserver) new ResizeObserver(update).observe(inner);
+      new MutationObserver(update).observe(inner, { childList: true, characterData: true, subtree: true });
+      update();
+    })();
+  </script>
   <script src="../supabase-config.js"></script>
   <script src="admin.js?v=bacb52596431"></script>
   <script src="printful-sales.js?v=7d822249b73a"></script>
