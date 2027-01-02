@@ -70,7 +70,7 @@
   async function rpc(name, body) {
     var tok = readToken();
     if (!tok) throw new Error("Not signed in");
-    var url = CFG.url + "/rest/v1/rpc/" + name + "?cb=" + Date.now();
+    var url = CFG.url + "/rest/v1/rpc/" + name;
     var res = await fetch(url, {
       method: "POST",
       cache: "no-store",
