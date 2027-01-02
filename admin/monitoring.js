@@ -325,13 +325,13 @@
   function gscChart(container, rows, kind) {
     if (!container) return;
     var width = Math.max(240, Math.floor(container.clientWidth || 320));
-    var height = 210, left = 35, right = 18, top = 22, bottom = 32;
+    var height = 210, left = 39, right = 18, top = 22, bottom = 32;
     var plotW = width - left - right, plotH = height - top - bottom;
     var first = gscDayNumber(rows[0].date), last = gscDayNumber(rows[rows.length - 1].date);
     var span = Math.max(1, last - first);
     var isClicks = kind === "clicks";
     var x = function (r) {
-      return left + (last === first ? plotW / 2 : (gscDayNumber(r.date) - first) / span * (plotW - 24) + 12);
+      return left + (last === first ? plotW / 2 : (gscDayNumber(r.date) - first) / span * (plotW - 36) + 18);
     };
     var positions = rows.filter(function (r) { return Number(r.impressions) > 0; }).map(function (r) { return Number(r.position); });
     var min = 0, max = 1;
@@ -342,6 +342,7 @@
     } else {
       min = positions.length ? Math.max(1, Math.floor(Math.min.apply(null, positions) - 1)) : 1;
       max = positions.length ? Math.max(min + 1, Math.ceil(Math.max.apply(null, positions) + 1)) : 10;
+      max = min + Math.max(4, Math.ceil((max-min)/4)*4);
     }
     var y = function (v) {
       return isClicks ? top + plotH - v / max * plotH : top + (v - min) / (max - min) * plotH;
@@ -415,13 +416,13 @@
     if (weekly) {
       before = rows.filter(function (r) { var n=gscDayNumber(r.date); return n>=start && n<=start+6; });
       after = rows.filter(function (r) { var n=gscDayNumber(r.date); return n>=end-6 && n<=end; });
-      beforeLabel = "First week (" + gscDateLabel(gscDateFromNumber(start)) + "–" + gscDateLabel(gscDateFromNumber(start+6)) + ")";
-      afterLabel = "Latest week (" + gscDateLabel(gscDateFromNumber(end-6)) + "–" + gscDateLabel(gscDateFromNumber(end)) + ")";
+      beforeLabel = "First week|" + gscDateLabel(gscDateFromNumber(start)) + "–" + gscDateLabel(gscDateFromNumber(start+6));
+      afterLabel = "Latest week|" + gscDateLabel(gscDateFromNumber(end-6)) + "–" + gscDateLabel(gscDateFromNumber(end));
     } else {
       before = [rows[0]];
       after = [rows[rows.length-1]];
-      beforeLabel = "First day (" + gscDateLabel(rows[0].date) + ")";
-      afterLabel = "Latest day (" + gscDateLabel(rows[rows.length-1].date) + ")";
+      beforeLabel = "First day|" + gscDateLabel(rows[0].date);
+      afterLabel = "Latest day|" + gscDateLabel(rows[rows.length-1].date);
     }
     var a = gscAggregate(before), b = gscAggregate(after);
     var metrics = [
@@ -463,7 +464,7 @@
 
     el.innerHTML =
       '<section class="report-card gsc-block" id="gscComparison"><h3>Since tracking started (Dec 29, 2026)</h3>' +
-        '<table class="admin-trend-table"><thead><tr><th scope="col">Metric</th><th scope="col">' + esc(beforeLabel) + '</th><th scope="col">' + esc(afterLabel) + '</th><th scope="col">Change</th></tr></thead><tbody>' + comparison + '</tbody></table>' +
+        '<table class="admin-trend-table gsc-compare-table"><colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup><thead><tr><th scope="col">Metric</th><th scope="col">' + esc(beforeLabel).replace('|','<br>') + '</th><th scope="col">' + esc(afterLabel).replace('|','<br>') + '</th><th scope="col">Change</th></tr></thead><tbody>' + comparison + '</tbody></table>' +
         '<p class="muted trend-help">Green means improving; red means declining. A lower position number is better.' +
         (weekly ? '' : ' Showing first day vs latest day until two full, separate weeks are available; then this compares the first week with the latest week.') +
         (after.some(partial) ? ' The latest period includes a partial day.' : '') + '</p>' +
